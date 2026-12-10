@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- SEO Мета-теги для продвижения в Яндексе и Google -->
+    <title>MathPulse — Тренажёр таблицы умножения на скорость и автоматизм (60 примеров)</title>
+    <meta name="description" content="Бесплатный интерактивный тренажёр таблицы умножения с замером скорости ответа (правило 3 секунд), тепловой картой ошибок, игрой «Охота на ошибку» и диагностикой для 2–5 классов.">
+    <meta name="keywords" content="тренажер таблицы умножения, таблица умножения на время, проверить скорость счета 3 класс, игра охота на ошибку таблица умножения, автоматизация устного счета, репетитор по математике">
+    <meta name="author" content="Виктор Соколов — онлайн-репетитор по математике">
+    <meta name="robots" content="index, follow">
+
+    <!-- OpenGraph для красивых ссылок в Telegram, WhatsApp и соцсетях -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="MathPulse — Проверь скорость таблицы умножения за 2 минуты">
+    <meta property="og:description" content="Узнай, какие примеры ребёнок решает быстро (≤ 3 сек), а какие требуют дополнительной тренировки. Тепловая карта ошибок + бесплатный план тренировки.">
+    <meta property="og:site_name" content="MathPulse">
+    <meta property="og:locale" content="ru_RU">
+
+    <!-- Микроразметка Schema.org (SoftwareApplication + FAQPage) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "MathPulse — Тренажёр автоматизма таблицы умножения",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Web, iOS, Android, Windows, macOS",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "RUB"
+          },
+          "description": "Интерактивный тренажёр с замером времени на каждый пример, тепловой картой таблицы Пифагора и режимом ритма для доведения устного счёта до автоматизма."
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Почему ребёнок знает таблицу умножения, но не успевает решать на контрольной?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Одна из возможных причин — ребёнок заново вычисляет ответ (например, 7×8 считает как 7×5 + 7×3). В тренажёре ориентир быстрого правильного ответа — до 3 секунд, включая ввод цифр."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Какой порог автоматизма используется в MathPulse?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "В MathPulse рабочий порог автоматизма — правильный ответ за 3 секунды или быстрее, включая ввод. Цель спринта — 60 правильных ответов за 3 минуты с учётом пауз между примерами. Это тренировочный ориентир, а не универсальная возрастная норма."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Сколько времени в день нужно заниматься на тренажёре?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Достаточно 10–15 минут в день короткими подходами (утром 3 минуты, днём 5 минут, вечером 5 минут). Интервальное повторение работает в 3 раза эффективнее, чем зубрёжка раз в неделю."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифты Inter и JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        pulse: {
+                            bg: '#09090b',
+                            card: '#111116',
+                            surface: '#191922',
+                            border: '#272734',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .font-digits {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Неоновые эффекты */
+        .glow-cyan { box-shadow: 0 0 25px rgba(6, 182, 212, 0.25); }
+        .glow-emerald { box-shadow: 0 0 28px rgba(16, 185, 129, 0.35); }
+        .glow-amber { box-shadow: 0 0 28px rgba(245, 158, 11, 0.35); }
+        .glow-rose { box-shadow: 0 0 28px rgba(244, 63, 94, 0.35); }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.32s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+
+        @keyframes metronomeBeat {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .beat-pulse {
+            animation: metronomeBeat 0.3s ease-out;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #111116; }
+        ::-webkit-scrollbar-thumb { background: #272734; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- ====================================================================== -->
+    <!-- 1. ШАПКА САЙТА (HEADER)                                                -->
+    <!-- ====================================================================== -->
+    <header class="sticky top-0 z-40 w-full border-b border-pulse-border bg-pulse-bg/85 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Логотип -->
+            <a href="#trainer-section" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-cyan-500 to-emerald-500 flex items-center justify-center font-digits font-black text-zinc-950 text-xl shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+                    ×
+                </div>
+                <div>
+                    <div class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-none flex items-center gap-1.5">
+                        Math<span class="text-cyan-400">Pulse</span>
+                        <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PRO</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mt-0.5 hidden xs:block">Тренажёр автоматизма счёта</p>
+                </div>
+            </a>
+
+            <!-- Навигация (Десктоп) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-400">
+                <a href="#trainer-section" class="hover:text-white transition">Тренажёр</a>
+                <a href="#heatmap-section" class="hover:text-white transition flex items-center gap-1.5">
+                    Тепловая карта
+                    <span id="nav-weak-badge" class="hidden font-digits text-[10px] px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30">0</span>
+                </a>
+                <a href="#methodology-section" class="hover:text-white transition">Методика</a>
+                <a href="#tutor-section" class="hover:text-white transition text-cyan-400">Запись на диагностику</a>
+            </nav>
+
+            <!-- Кнопки справа -->
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="openBreakZone()" class="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-xs font-bold text-purple-300 flex items-center gap-1.5 transition cursor-pointer" title="3-минутный отдых и разгрузка мозга между заходами">
+                    <span>🎮</span>
+                    <span class="hidden xs:inline">Переменка</span>
+                </button>
+
+                <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pulse-surface border border-pulse-border text-xs">
+                    <span class="text-zinc-400">Рекорд:</span>
+                    <strong id="header-best-score" class="font-digits text-emerald-400 text-sm">0</strong>
+                    <span class="text-zinc-500">/ 60</span>
+                </div>
+
+                <a href="#trainer-section" onclick="scrollToTrainer()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-xs sm:text-sm transition shadow-md shadow-cyan-500/20">
+                    Начать тест
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+
+        <!-- ================================================================== -->
+        <!-- 2. ГЛАВНЫЙ ИНТЕРАКТИВНЫЙ БЛОК (ТРЕНАЖЁР)                           -->
+        <!-- ================================================================== -->
+        <section id="trainer-section" class="py-6 sm:py-10 px-4">
+            <div class="max-w-4xl mx-auto">
+
+                <!-- Компактный Hero-заголовок над тренажёром -->
+                <div id="hero-intro" class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pulse-surface border border-pulse-border text-xs text-cyan-400 font-medium mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        Правило 3 секунд • Без скучной зубрёжки
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+                        Проверь скорость таблицы умножения и найди <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">скрытые пробелы</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-zinc-400 mt-2.5">
+                        Тренажёр замеряет время ответа с точностью до миллисекунды, строит тепловую карту ошибок и тренирует мгновенное извлечение ответа из памяти.
+                    </p>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- ЭКРАН А: НАСТРОЙКА И ВЫБОР РЕЖИМА ТРЕНАЖЁРА                -->
+                <!-- ========================================================== -->
+                <div id="screen-setup" class="space-y-5 animate-pop">
+
+                    <!-- Лестница целей (от 20 до 60 ответов) -->
+                    <div class="bg-pulse-card border border-pulse-border rounded-2xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm">🏆</span>
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Лестница прогресса ученика</h2>
+                            </div>
+                            <span id="next-goal-label" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                Ближайшая цель: 20 ответов
+                            </span>
+                        </div>
+                        <div id="milestones-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                            <!-- Генерируется JS: 20, 28, 34, 40, 46, 52, 60 -->
+                        </div>
+                    </div>
+
+                    <!-- Панель выбора режима -->
+                    <div class="bg-pulse-card border border-pulse-border rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Выберите режим тренировки:</span>
+                            <button type="button" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pulse-surface border border-pulse-border text-xs text-zinc-300 hover:text-white transition">
+                                <span id="setup-sound-icon">🔊</span>
+                                <span id="setup-sound-text">Звук вкл</span>
+                            </button>
+                        </div>
+
+                        <!-- Сетка режимов -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <button type="button" data-mode="diag" onclick="selectMode('diag')" class="mode-btn text-left p-4 rounded-2xl border-2 border-cyan-500 bg-cyan-500/10 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-lg">🎯</span>
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Старт</span>
+                                </div>
+                                <div class="font-extrabold text-sm text-white">Экспресс-диагностика</div>
+                                <p class="text-xs text-zinc-400 mt-1">30 случайных примеров. Выявляет слабые зоны за 2 минуты.</p>
+                            </button>
+
+                            <button type="button" data-mode="sprint" onclick="selectMode('sprint')" class="mode-btn text-left p-4 rounded-2xl border border-pulse-border bg-pulse-surface/60 hover:border-zinc-600 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-lg">⚡</span>
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Цель 60/60</span>
+                                </div>
+                                <div class="font-extrabold text-sm text-white">Спринт на автоматизм</div>
+                                <p class="text-xs text-zinc-400 mt-1">60 примеров на скорость. Цель — 60 правильных ответов за 3 минуты.</p>
+                            </button>
+
+                            <button type="button" data-mode="hard" onclick="selectMode('hard')" class="mode-btn text-left p-4 rounded-2xl border border-pulse-border bg-pulse-surface/60 hover:border-zinc-600 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-lg">🔥</span>
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Ядро</span>
+                                </div>
+                                <div class="font-extrabold text-sm text-white">Сложные комбинации</div>
+                                <p class="text-xs text-zinc-400 mt-1">Только 14 «коварных» фактов (6×7, 7×8, 8×9 и перестановки).</p>
+                            </button>
+
+                            <button type="button" data-mode="hunt" onclick="selectMode('hunt')" class="mode-btn text-left p-4 rounded-2xl border border-pulse-border bg-pulse-surface/60 hover:border-zinc-600 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-lg">🕵️</span>
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">Игра</span>
+                                </div>
+                                <div class="font-extrabold text-sm text-white">Охота на ошибку</div>
+                                <p class="text-xs text-zinc-400 mt-1">Поймай репетитора на ошибке в решении и исправь ответ.</p>
+                            </button>
+
+                            <button type="button" data-mode="rhythm" onclick="selectMode('rhythm')" class="mode-btn text-left p-4 rounded-2xl border border-pulse-border bg-pulse-surface/60 hover:border-zinc-600 transition-all sm:col-span-2 lg:col-span-2">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-lg">🥁</span>
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">Темп</span>
+                                </div>
+                                <div class="font-extrabold text-sm text-white">Режим ритма (Метроном)</div>
+                                <p class="text-xs text-zinc-400 mt-1">Плавное ускорение темпа с каждым верным ответом — от 4.5 сек до 3.0 сек.</p>
+                            </button>
+                        </div>
+
+                        <!-- Выбор времени раунда -->
+                        <div class="bg-pulse-surface/60 border border-pulse-border rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                                    <span>⏱️</span> Время на раунд:
+                                </span>
+                                <span id="time-preset-hint" class="text-[11px] text-cyan-400 font-medium">
+                                    Авто (по выбранному режиму)
+                                </span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2" id="time-presets-group">
+                                <button type="button" data-time="auto" onclick="selectTimeLimit('auto')" class="time-btn px-3 py-2 rounded-xl border-2 border-cyan-500 bg-cyan-500/15 text-cyan-300 font-digits text-xs font-bold transition cursor-pointer">
+                                    Авто
+                                </button>
+                                <button type="button" data-time="60" onclick="selectTimeLimit(60)" class="time-btn px-3 py-2 rounded-xl border border-pulse-border bg-pulse-card hover:border-zinc-600 text-zinc-300 font-digits text-xs font-bold transition cursor-pointer">
+                                    1 мин
+                                </button>
+                                <button type="button" data-time="120" onclick="selectTimeLimit(120)" class="time-btn px-3 py-2 rounded-xl border border-pulse-border bg-pulse-card hover:border-zinc-600 text-zinc-300 font-digits text-xs font-bold transition cursor-pointer">
+                                    2 мин
+                                </button>
+                                <button type="button" data-time="180" onclick="selectTimeLimit(180)" class="time-btn px-3 py-2 rounded-xl border border-pulse-border bg-pulse-card hover:border-zinc-600 text-zinc-300 font-digits text-xs font-bold transition cursor-pointer">
+                                    3 мин
+                                </button>
+                                <button type="button" data-time="300" onclick="selectTimeLimit(300)" class="time-btn px-3 py-2 rounded-xl border border-pulse-border bg-pulse-card hover:border-zinc-600 text-zinc-300 font-digits text-xs font-bold transition cursor-pointer">
+                                    5 мин
+                                </button>
+                                <button type="button" data-time="0" onclick="selectTimeLimit(0)" class="time-btn px-3 py-2 rounded-xl border border-pulse-border bg-pulse-card hover:border-zinc-600 text-zinc-300 font-digits text-xs font-bold transition cursor-pointer">
+                                    ∞ Без таймера
+                                </button>
+
+                                <!-- Своё время в минутах -->
+                                <div class="flex items-center gap-1.5 ml-auto bg-pulse-card border border-pulse-border rounded-xl px-2.5 py-1">
+                                    <input type="number" id="custom-minutes-input" min="1" max="60" placeholder="Своё"
+                                        oninput="selectCustomMinutes(this.value)"
+                                        class="w-12 bg-transparent font-digits text-xs font-bold text-white placeholder-zinc-500 text-center outline-none">
+                                    <span class="text-[11px] text-zinc-400">мин</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Опция авто-ввода и критерии скорости -->
+                        <div class="bg-pulse-surface/80 border border-pulse-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-3 text-xs">
+                                <span class="flex items-center gap-1.5 text-emerald-400 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ≤ 3.0с Автоматизм</span>
+                                <span class="flex items-center gap-1.5 text-amber-400 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> > 3с до 4.5с Долго</span>
+                                <span class="flex items-center gap-1.5 text-rose-400 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> > 4.5с / Ошибка</span>
+                            </div>
+
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" id="auto-submit-toggle" checked class="w-4 h-4 rounded accent-cyan-500 cursor-pointer">
+                                <span class="text-xs font-semibold text-zinc-200">Авто-проверка ответа (без Enter)</span>
+                            </label>
+                        </div>
+
+                        <!-- Главная кнопка запуска -->
+                        <button type="button" onclick="startSession()" class="w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-cyan-500 via-cyan-400 to-emerald-400 hover:brightness-110 text-zinc-950 font-black text-base sm:text-lg uppercase tracking-wider shadow-xl shadow-cyan-500/20 active:scale-[0.99] transition-all cursor-pointer">
+                            🚀 Начать тренировку
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- ЭКРАН Б: АКТИВНЫЙ ИГРОВОЙ ПРОЦЕСС                          -->
+                <!-- ========================================================== -->
+                <div id="screen-play" class="hidden space-y-4">
+                    
+                    <!-- Верхняя панель состояния -->
+                    <div class="bg-pulse-card border border-pulse-border rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                            <button type="button" onclick="backToSetup()" class="px-3 py-2 rounded-xl bg-pulse-surface hover:bg-zinc-800 border border-pulse-border text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer" title="Вернуться к выбору режима без сохранения раунда">
+                                ← Режимы
+                            </button>
+                            <button type="button" onclick="abortSession()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-300 hover:text-rose-200 transition cursor-pointer" title="Завершить раунд досрочно и посмотреть итоги">
+                                Финиш
+                            </button>
+                        </div>
+
+                        <!-- Счётчик и Стрик -->
+                        <div class="flex items-center gap-3 sm:gap-5">
+                            <div class="text-center">
+                                <div id="play-mode-title" class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Диагностика</div>
+                                <div class="font-digits text-base sm:text-xl font-extrabold text-white">
+                                    <span id="q-current">1</span><span class="text-zinc-600">/</span><span id="q-total">30</span>
+                                </div>
+                            </div>
+
+                            <div class="h-7 w-px bg-pulse-border"></div>
+
+                            <div class="text-center">
+                                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Серия</div>
+                                <div class="font-digits text-base sm:text-xl font-extrabold text-amber-400">
+                                    🔥 <span id="streak-counter">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Таймер + Звук -->
+                        <div class="flex items-center gap-2">
+                            <div class="px-3 py-1.5 rounded-xl bg-pulse-surface border border-pulse-border flex items-center gap-1.5">
+                                <span class="text-xs">⏱️</span>
+                                <span id="session-timer" class="font-digits font-bold text-sm sm:text-base text-white">02:00</span>
+                            </div>
+                            <button type="button" onclick="toggleSound()" class="p-2 rounded-xl bg-pulse-surface border border-pulse-border text-sm hover:border-zinc-600 transition" title="Звук">
+                                <span id="play-sound-icon">🔊</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Прогресс-бар раунда -->
+                    <div class="w-full h-2 bg-pulse-surface rounded-full overflow-hidden">
+                        <div id="round-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Карточка примера -->
+                    <div id="question-card" class="bg-pulse-card border-2 border-pulse-border rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden transition-colors duration-150 no-select">
+                        
+                        <!-- Индикатор скорости текущего ответа (зелёный -> жёлтый -> красный) -->
+                        <div class="absolute top-0 left-0 w-full h-2 bg-pulse-surface">
+                            <div id="speed-indicator-bar" class="h-full bg-emerald-500 transition-none" style="width: 100%"></div>
+                        </div>
+
+                        <!-- Бейдж метронома для режима ритма + Бейдж мгновенной оценки -->
+                        <div class="min-h-[32px] mb-2 flex items-center justify-center gap-2">
+                            <span id="rhythm-badge" class="hidden px-3 py-1 rounded-full text-xs font-digits font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                                🥁 Темп: 4.5 сек
+                            </span>
+                            <span id="instant-feedback-badge" class="hidden px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide"></span>
+                        </div>
+
+                        <!-- Стандартный вид примера -->
+                        <div id="standard-box" class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 my-2">
+                            <div id="expression-label" class="font-digits text-5xl sm:text-7xl font-black text-white tracking-tight">
+                                7 × 8
+                            </div>
+                            <div class="hidden sm:block font-digits text-5xl text-zinc-600 font-bold">=</div>
+                            <div class="w-36 sm:w-44">
+                                <input type="text" id="answer-input" inputmode="none" readonly autocomplete="off" placeholder="?"
+                                    class="w-full text-center font-digits text-5xl sm:text-6xl font-black bg-pulse-surface border-2 border-cyan-500/60 rounded-2xl py-2.5 sm:py-3 px-3 text-cyan-300 placeholder-zinc-600 outline-none glow-cyan">
+                            </div>
+                        </div>
+
+                        <!-- Вид примера для режима "Охота на ошибку" -->
+                        <div id="hunt-box" class="hidden space-y-5 my-1">
+                            <div class="text-xs font-bold uppercase tracking-widest text-purple-400">Репетитор написал на доске:</div>
+                            <div id="hunt-expression-label" class="font-digits text-4xl sm:text-6xl font-black text-white">
+                                7 × 8 = <span class="text-cyan-400">54</span>
+                            </div>
+
+                            <!-- Шаг 1: Выбор Верно / Ошибка -->
+                            <div id="hunt-buttons-row" class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto pt-2">
+                                <button type="button" onclick="handleHuntDecision(true)" class="py-4 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border-2 border-emerald-500/60 text-emerald-300 font-extrabold text-base sm:text-xl active:scale-95 transition">
+                                    ✓ Верно
+                                </button>
+                                <button type="button" onclick="handleHuntDecision(false)" class="py-4 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border-2 border-rose-500/60 text-rose-300 font-extrabold text-base sm:text-xl active:scale-95 transition">
+                                    ✕ Ошибка!
+                                </button>
+                            </div>
+
+                            <!-- Шаг 2: Ввод правильного числа при обнаружении ошибки -->
+                            <div id="hunt-fix-row" class="hidden max-w-xs mx-auto space-y-2 animate-pop">
+                                <div class="text-xs font-bold text-amber-400">Поймал! Напиши правильный ответ:</div>
+                                <input type="text" id="hunt-fix-input" inputmode="none" readonly autocomplete="off" placeholder="?"
+                                    class="w-full text-center font-digits text-4xl sm:text-5xl font-black bg-pulse-surface border-2 border-amber-500 rounded-2xl py-2 px-4 text-amber-300 placeholder-zinc-600 outline-none">
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-zinc-500 mt-4 hidden sm:block">
+                            На ПК можно вводить цифры с клавиатуры • Авто-проверка срабатывает мгновенно
+                        </p>
+                    </div>
+
+                    <!-- Тактильная цифровая клавиатура (адаптирована под большие пальцы на смартфоне) -->
+                    <div id="touch-numpad" class="bg-pulse-card border border-pulse-border rounded-3xl p-3 sm:p-4 max-w-md mx-auto no-select shadow-xl">
+                        <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
+                            <button type="button" onclick="inputDigit('1')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">1</button>
+                            <button type="button" onclick="inputDigit('2')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">2</button>
+                            <button type="button" onclick="inputDigit('3')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">3</button>
+                            
+                            <button type="button" onclick="inputDigit('4')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">4</button>
+                            <button type="button" onclick="inputDigit('5')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">5</button>
+                            <button type="button" onclick="inputDigit('6')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">6</button>
+                            
+                            <button type="button" onclick="inputDigit('7')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">7</button>
+                            <button type="button" onclick="inputDigit('8')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">8</button>
+                            <button type="button" onclick="inputDigit('9')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">9</button>
+                            
+                            <button type="button" onclick="inputBackspace()" class="py-3.5 sm:py-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/30 font-bold text-base sm:text-lg text-rose-400 transition">
+                                ⌫ Стереть
+                            </button>
+                            <button type="button" onclick="inputDigit('0')" class="py-3.5 sm:py-4 rounded-2xl bg-pulse-surface hover:bg-zinc-800 active:bg-cyan-500/25 active:scale-95 border border-pulse-border font-digits text-2xl sm:text-3xl font-extrabold text-white transition">0</button>
+                            <button type="button" onclick="submitManualAnswer()" class="py-3.5 sm:py-4 rounded-2xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-zinc-950 font-black text-base sm:text-lg uppercase tracking-wider transition">
+                                ОК ↵
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- ЭКРАН В: РЕЗУЛЬТАТЫ ДИАГНОСТИКИ + ЛИДОГЕНЕРАЦИЯ            -->
+                <!-- ========================================================== -->
+                <div id="screen-results" class="hidden space-y-6 animate-pop">
+
+                    <!-- Баннер рекорда -->
+                    <div id="record-celebration" class="hidden bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-emerald-500/20 border border-emerald-500/50 rounded-2xl p-4 text-center">
+                        <span class="text-xl">🏆</span>
+                        <span class="font-extrabold text-emerald-300 ml-2">НОВЫЙ ЛИЧНЫЙ РЕКОРД! Отличный темп!</span>
+                    </div>
+
+                    <!-- Карточка детальной диагностики для родителя -->
+                    <div class="bg-pulse-card border border-pulse-border rounded-3xl p-5 sm:p-7 space-y-6 shadow-2xl">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-pulse-border pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Отчёт о диагностике</span>
+                                <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Результаты проверки автоматизма</h2>
+                            </div>
+                            <button type="button" onclick="copyReportToClipboard()" id="btn-copy-report" class="px-4 py-2.5 rounded-xl bg-pulse-surface hover:bg-zinc-800 border border-pulse-border text-xs sm:text-sm font-bold text-cyan-300 flex items-center gap-2 transition cursor-pointer">
+                                <span>📋</span> Скопировать отчёт для репетитора
+                            </button>
+                        </div>
+
+                        <!-- 4 главных показателя -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-pulse-surface/80 border border-pulse-border rounded-2xl p-4 text-center">
+                                <div class="text-xs text-zinc-400">Верных ответов</div>
+                                <div id="res-score" class="font-digits text-2xl sm:text-3xl font-black text-white mt-1">0 / 0</div>
+                            </div>
+                            <div class="bg-pulse-surface/80 border border-pulse-border rounded-2xl p-4 text-center">
+                                <div class="text-xs text-zinc-400">Общее время</div>
+                                <div id="res-total-time" class="font-digits text-2xl sm:text-3xl font-black text-purple-400 mt-1">00:00</div>
+                                <div id="res-time-bonus" class="text-[10px] text-zinc-500 mt-0.5">всего за раунд</div>
+                            </div>
+                            <div class="bg-pulse-surface/80 border border-pulse-border rounded-2xl p-4 text-center">
+                                <div class="text-xs text-zinc-400">Средний темп</div>
+                                <div id="res-avg-time" class="font-digits text-2xl sm:text-3xl font-black text-cyan-400 mt-1">0.0с</div>
+                                <div class="text-[10px] text-zinc-500 mt-0.5">цель ≤ 3.0с</div>
+                            </div>
+                            <div class="bg-pulse-surface/80 border border-pulse-border rounded-2xl p-4 text-center">
+                                <div class="text-xs text-zinc-400">Автоматизм</div>
+                                <div id="res-auto-pct" class="font-digits text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0%</div>
+                                <div id="res-verdict" class="text-[10px] font-extrabold text-amber-400 mt-0.5">Нужно повысить скорость</div>
+                            </div>
+                        </div>
+
+                        <!-- Списки примеров: Мгновенно / Долго / Ошибки -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Мгновенно -->
+                            <div class="bg-pulse-surface/40 border border-emerald-500/30 rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold uppercase text-emerald-400">⚡ Быстро (≤ 3с)</span>
+                                    <span id="res-fast-count" class="font-digits text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">0</span>
+                                </div>
+                                <div id="res-fast-list" class="max-h-44 overflow-y-auto space-y-1.5 text-xs"></div>
+                            </div>
+
+                            <!-- Долго вспоминал -->
+                            <div class="bg-pulse-surface/40 border border-amber-500/30 rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold uppercase text-amber-400">⏳ Долго (> 3с)</span>
+                                    <span id="res-slow-count" class="font-digits text-xs font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">0</span>
+                                </div>
+                                <div id="res-slow-list" class="max-h-44 overflow-y-auto space-y-1.5 text-xs"></div>
+                            </div>
+
+                            <!-- Ошибки -->
+                            <div class="bg-pulse-surface/40 border border-rose-500/30 rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold uppercase text-rose-400">✕ Ошибки</span>
+                                    <span id="res-err-count" class="font-digits text-xs font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">0</span>
+                                </div>
+                                <div id="res-err-list" class="max-h-44 overflow-y-auto space-y-1.5 text-xs"></div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки повтора и отработки -->
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button type="button" id="btn-retry-weak" onclick="trainSessionWeakSpots()" class="flex-1 py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-zinc-950 font-black text-sm sm:text-base uppercase tracking-wide shadow-lg shadow-amber-500/20 transition cursor-pointer">
+                                🎯 Отработать слабые примеры (<span id="res-weak-btn-count">0</span>)
+                            </button>
+                            <button type="button" onclick="openBreakZone()" class="py-4 px-5 rounded-2xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-200 font-extrabold text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2">
+                                <span>🎮</span> Переменка (3 мин)
+                            </button>
+                            <button type="button" onclick="backToSetup()" class="py-4 px-6 rounded-2xl bg-pulse-surface hover:bg-zinc-800 border border-pulse-border text-white font-bold text-sm sm:text-base transition cursor-pointer">
+                                Режимы
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- КОНВЕРСИОННЫЙ ОФФЕР РЕПЕТИТОРА НА ЭКРАНЕ РЕЗУЛЬТАТОВ -->
+                    <div class="bg-gradient-to-br from-cyan-950/70 via-pulse-card to-emerald-950/50 border-2 border-cyan-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                            <div class="space-y-3 max-w-xl">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-xs font-bold text-cyan-300">
+                                    👨‍🏫 Персональный разбор от репетитора
+                                </div>
+                                <h3 class="text-xl sm:text-2xl font-black text-white leading-snug">
+                                    Ребёнок тратит время на пересчёт в уме и теряет баллы на контрольных?
+                                </h3>
+                                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                                    Запишитесь на <strong>бесплатную 20-минутную онлайн-диагностику</strong> с репетитором по математике и программированию <strong class="text-white">Виктором Соколовым</strong>. Разберём проблемные примеры из этого теста и составим пошаговый план выхода на <span class="text-emerald-400 font-bold">60 правильных ответов за 3 минуты</span> без слёз и зубрёжки.
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col gap-3 min-w-[250px]">
+                                <a href="#tutor-section" class="py-4 px-6 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-black text-sm text-center uppercase tracking-wide shadow-lg shadow-cyan-500/25 transition">
+                                    Записаться на диагностику →
+                                </a>
+                                <button type="button" onclick="openCheatSheetModal()" class="py-3 px-5 rounded-2xl bg-pulse-surface/90 hover:bg-zinc-800 border border-pulse-border text-xs font-bold text-zinc-200 flex items-center justify-center gap-2 transition cursor-pointer">
+                                    <span>🎁</span> Скачать памятку-шпаргалку
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- 3. ИНТЕРАКТИВНАЯ ТЕПЛОВАЯ КАРТА ТАБЛИЦЫ ПИФАГОРА (2×2 — 9×9)        -->
+        <!-- ================================================================== -->
+        <section id="heatmap-section" class="py-12 sm:py-16 px-4 border-t border-pulse-border bg-pulse-card/40">
+            <div class="max-w-5xl mx-auto space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Живая аналитика памяти</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Тепловая карта таблицы умножения</h2>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
+                            Обновляется автоматически после каждого решённого примера. Нажмите на любую ячейку, чтобы увидеть среднее время ответа и лайфхак для запоминания.
+                        </p>
+                    </div>
+
+                    <!-- Легенда цветов -->
+                    <div class="flex flex-wrap items-center gap-3 text-xs bg-pulse-card border border-pulse-border px-3.5 py-2.5 rounded-2xl">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> ≤ 3с (Автомат)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> > 3с (Долго)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> Ошибки</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-zinc-800 border border-zinc-700"></span> Не проверено</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Матрица Пифагора 2..9 × 2..9 -->
+                    <div class="lg:col-span-7 bg-pulse-card border border-pulse-border rounded-3xl p-3 sm:p-5 overflow-x-auto">
+                        <div id="pythagoras-grid" class="grid grid-cols-9 gap-1 sm:gap-1.5 min-w-[310px]">
+                            <!-- Генерируется через JS -->
+                        </div>
+                    </div>
+
+                    <!-- Панель инспектора выбранной ячейки + кнопка тренировки слабых зон -->
+                    <div class="lg:col-span-5 bg-pulse-card border border-pulse-border rounded-3xl p-5 sm:p-6 space-y-5">
+                        <div class="flex items-center justify-between border-b border-pulse-border pb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Карточка факта</span>
+                            <button type="button" onclick="resetHeatmapData()" class="text-[11px] text-zinc-500 hover:text-rose-400 transition cursor-pointer">
+                                Сбросить статистику
+                            </button>
+                        </div>
+
+                        <!-- Детали выбранной ячейки -->
+                        <div id="cell-inspector" class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div id="insp-expression" class="font-digits text-3xl sm:text-4xl font-black text-white">7 × 8 = 56</div>
+                                <span id="insp-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-400">Не проверено</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-pulse-surface rounded-xl p-3 border border-pulse-border">
+                                    <div class="text-[11px] text-zinc-400">Среднее время</div>
+                                    <div id="insp-avg-time" class="font-digits text-lg font-extrabold text-cyan-400 mt-0.5">—</div>
+                                </div>
+                                <div class="bg-pulse-surface rounded-xl p-3 border border-pulse-border">
+                                    <div class="text-[11px] text-zinc-400">Попыток / Ошибок</div>
+                                    <div id="insp-attempts" class="font-digits text-lg font-extrabold text-white mt-0.5">0 / 0</div>
+                                </div>
+                            </div>
+
+                            <!-- Лайфхак / закономерность -->
+                            <div class="bg-cyan-500/10 border border-cyan-500/25 rounded-2xl p-3.5">
+                                <div class="text-xs font-bold text-cyan-300 mb-1">💡 Как запомнить без зубрёжки:</div>
+                                <p id="insp-trick" class="text-xs text-zinc-300 leading-relaxed">
+                                    Последовательность цифр: <strong>5, 6, 7, 8</strong> → <strong>56 = 7 × 8</strong>! А ещё это 7 × 7 (49) + 7 = 56.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Кнопка запуска тренировки по красным и жёлтым ячейкам -->
+                        <button type="button" id="btn-train-heatmap-weak" onclick="trainHeatmapWeakSpots()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 text-zinc-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-rose-500/20 transition cursor-pointer">
+                            🔥 Тренировать красные и жёлтые (<span id="heatmap-weak-count">0</span>)
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- 4. ВОРОНКА ЗАПИСИ НА БЕСПЛАТНУЮ ДИАГНОСТИКУ (ЛИДОГЕНЕРАЦИЯ)         -->
+        <!-- ================================================================== -->
+        <section id="tutor-section" class="py-12 sm:py-16 px-4 border-t border-pulse-border">
+            <div class="max-w-5xl mx-auto">
+                <div class="bg-gradient-to-br from-pulse-card via-pulse-surface to-pulse-card border border-cyan-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        
+                        <!-- Левая колонка: Оффер репетитора -->
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-400">
+                                Бесплатно • 20 минут онлайн
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+                                Запишите ребёнка на диагностику счёта и логики
+                            </h2>
+                            <p class="text-sm text-zinc-300 leading-relaxed">
+                                Меня зовут <strong class="text-white">Виктор Соколов</strong>, я онлайн-репетитор по математике и программированию. На бесплатной 20-минутной встрече мы:
+                            </p>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-zinc-300">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
+                                    <span>Разберём тепловую карту ошибок ребёнка и найдём примеры, которые тормозят решение задач.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
+                                    <span>Покажу 3 приёма быстрого устного счёта, которые сразу поднимут скорость без зубрёжки.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+                                    <span>Составим персональный план занятий на 2 недели для выхода на <strong>60 правильных ответов за 3 минуты</strong>.</span>
+                                </li>
+                            </ul>
+
+                            <div class="pt-2">
+                                <button type="button" onclick="openCheatSheetModal()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-cyan-400 hover:text-cyan-300 underline underline-offset-4 cursor-pointer">
+                                    🎁 Бонус: Получить PDF-памятку с хитростями таблицы умножения и трекером на 14 дней
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Правая колонка: Форма заявки с генерацией ссылки в Telegram -->
+                        <div class="lg:col-span-6 bg-pulse-bg/90 border border-pulse-border rounded-2xl p-5 sm:p-7 space-y-4">
+                            <h3 class="text-lg font-extrabold text-white">Заявка на разбор результатов</h3>
+                            <p class="text-xs text-zinc-400">
+                                Результаты последнего теста прикрепятся к сообщению автоматически.
+                            </p>
+
+                            <form id="lead-form" onsubmit="handleLeadSubmit(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Ваше имя (родитель)</label>
+                                    <input type="text" id="lead-name" required placeholder="Например: Елена"
+                                        class="w-full px-4 py-3 rounded-xl bg-pulse-surface border border-pulse-border focus:border-cyan-500 text-sm text-white placeholder-zinc-500 outline-none transition">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Класс ребёнка</label>
+                                        <select id="lead-grade" class="w-full px-4 py-3 rounded-xl bg-pulse-surface border border-pulse-border focus:border-cyan-500 text-sm text-white outline-none transition">
+                                            <option value="2 класс">2 класс</option>
+                                            <option value="3 класс" selected>3 класс</option>
+                                            <option value="4 класс">4 класс</option>
+                                            <option value="5 класс">5 класс</option>
+                                            <option value="6+ класс">6 класс и старше</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Telegram / WhatsApp / Телефон</label>
+                                        <input type="text" id="lead-contact" required placeholder="@username или +7..."
+                                            class="w-full px-4 py-3 rounded-xl bg-pulse-surface border border-pulse-border focus:border-cyan-500 text-sm text-white placeholder-zinc-500 outline-none transition">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:brightness-110 text-zinc-950 font-black text-sm uppercase tracking-wider shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                                    Отправить заявку в Telegram ✈️
+                                </button>
+                            </form>
+
+                            <!-- Блок подтверждения и прямой ссылки после отправки формы -->
+                            <div id="lead-success-box" class="hidden bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-4 space-y-3 animate-pop">
+                                <div class="text-xs font-bold text-emerald-300">
+                                    ✓ Заявка сформирована! Нажмите кнопку ниже, чтобы открыть чат с репетитором с уже готовым текстом диагностики:
+                                </div>
+                                <a id="telegram-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs sm:text-sm text-center transition">
+                                    Открыть Telegram и отправить отчёт →
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- 5. ЭКСПЕРТНЫЙ SEO-БЛОК «МЕТОДИКА АВТОМАТИЗАЦИИ СЧЁТА»              -->
+        <!-- ================================================================== -->
+        <article id="methodology-section" class="py-12 sm:py-16 px-4 border-t border-pulse-border bg-pulse-card/30">
+            <div class="max-w-4xl mx-auto space-y-10">
+                
+                <div class="space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">База знаний для родителей</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+                        Как тренировать таблицу умножения: 14-дневный план с целью 60 правильных ответов за 3 минуты
+                    </h2>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Если ученик выдаёт 25–30 правильных ответов вместо 60, проблема почти никогда не в «плохой памяти». Ребёнок просто тратит время на скрытые вычисления в уме — например, вспоминает <code class="text-cyan-300 font-digits">7 × 8</code> через сложение или перебор вариантов. Наша цель — <strong>автоматическое извлечение ответа из памяти без промежуточных шагов</strong>.
+                    </p>
+                </div>
+
+                <!-- 3 этапа методики -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-pulse-card border border-pulse-border rounded-2xl p-5 space-y-2">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 font-digits font-black flex items-center justify-center">01</div>
+                        <h3 class="font-bold text-white text-base">Правило 3 секунд</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Если ребёнок ответил правильно за <strong>3 секунды или быстрее</strong>, пример считается освоенным по рабочему критерию тренажёра. Более медленные ответы требуют дополнительной практики. Время включает ввод цифр и само по себе не доказывает, что ребёнок считал в уме.
+                        </p>
+                    </div>
+
+                    <div class="bg-pulse-card border border-pulse-border rounded-2xl p-5 space-y-2">
+                        <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 font-digits font-black flex items-center justify-center">02</div>
+                        <h3 class="font-bold text-white text-base">Фокус на «ядре» таблицы</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Убираем лёгкие примеры на 1, 2, 5, 10 и квадраты чисел (оставляем их только для разминки). Основной упор делаем на 14 сложных комбинаций: <strong>3×7, 3×8, 4×7, 4×8, 6×7, 6×8, 7×8, 7×9, 8×9</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-pulse-card border border-pulse-border rounded-2xl p-5 space-y-2">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 font-digits font-black flex items-center justify-center">03</div>
+                        <h3 class="font-bold text-white text-base">Интервальные подходы</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Заниматься по <strong>10–15 минут каждый день</strong> в 3 раза эффективнее, чем мучиться один час в воскресенье: 3 мин утром, 5 мин днём на скорость, 5 мин вечером по красным ячейкам тепловой карты.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Блок лайфхаков для сложных примеров -->
+                <div class="bg-pulse-card border border-pulse-border rounded-3xl p-6 sm:p-8 space-y-4">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-white">💡 5 хитростей для самых «коварных» примеров</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-pulse-surface/70 border border-pulse-border">
+                            <div class="font-digits font-bold text-cyan-400 mb-1">7 × 8 = 56 и 6 × 7 = 42</div>
+                            <p class="text-zinc-300">Запоминаем по порядку цифр: <strong>5, 6, 7, 8 → 56 = 7 × 8</strong>. А <strong>6 × 7 = 42</strong> (рифма: «шестью семь — сорок два» или 6×6 + 6).</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-pulse-surface/70 border border-pulse-border">
+                            <div class="font-digits font-bold text-emerald-400 mb-1">Умножение на 9 (трюк с десятками)</div>
+                            <p class="text-zinc-300">Первая цифра ответа всегда на 1 меньше множителя, а сумма цифр равна 9. Например, <strong>9 × 7</strong>: берём 6, дополняем до 9 тройкой → <strong>63</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-pulse-surface/70 border border-pulse-border">
+                            <div class="font-digits font-bold text-amber-400 mb-1">8 × 8 = 64 и 6 × 8 = 48</div>
+                            <p class="text-zinc-300">Опорный якорь от пятёрки: если ребёнок твёрдо знает <strong>5 × 8 = 40</strong>, то <strong>6 × 8</strong> — это просто один шаг +8 (<strong>48</strong>).</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-pulse-surface/70 border border-pulse-border">
+                            <div class="font-digits font-bold text-purple-400 mb-1">Игра «Охота на ошибку»</div>
+                            <p class="text-zinc-300">Детям скучно отвечать на карточки, но обожают ловить взрослых на ошибках. Включите режим <strong>«Охота на ошибку»</strong> выше на странице — вовлечённость вырастает мгновенно.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Аккордеон -->
+                <div class="space-y-3">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-white">Частые вопросы родителей (FAQ)</h3>
+                    
+                    <details class="group bg-pulse-card border border-pulse-border rounded-2xl p-4 sm:p-5 cursor-pointer">
+                        <summary class="font-bold text-sm sm:text-base text-white flex items-center justify-between list-none">
+                            <span>С какого класса можно заниматься на тренажёре MathPulse?</span>
+                            <span class="text-cyan-400 group-open:rotate-45 transition-transform text-xl">+</span>
+                        </summary>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-3 leading-relaxed">
+                            Тренажёр идеально подходит для учеников 2–4 классов, которые только осваивают таблицу умножения, а также для учеников 5–6 классов, у которых из-за медленного счёта «проседают» дроби, уравнения и задачи на проценты.
+                        </p>
+                    </details>
+
+                    <details class="group bg-pulse-card border border-pulse-border rounded-2xl p-4 sm:p-5 cursor-pointer">
+                        <summary class="font-bold text-sm sm:text-base text-white flex items-center justify-between list-none">
+                            <span>Почему нужно ставить цель 20 → 28 → 34 → 40, а не сразу 60 ответов?</span>
+                            <span class="text-cyan-400 group-open:rotate-45 transition-transform text-xl">+</span>
+                        </summary>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-3 leading-relaxed">
+                            Если ребёнок только начинает, требование «сделай 60» вызывает стресс и попытку угадывать наугад. Пошаговая лестница целей (+6–8 примеров за каждые 2–3 дня) даёт ощущение победы и сохраняет высокую точность (не ниже 90%).
+                        </p>
+                    </details>
+
+                    <details class="group bg-pulse-card border border-pulse-border rounded-2xl p-4 sm:p-5 cursor-pointer">
+                        <summary class="font-bold text-sm sm:text-base text-white flex items-center justify-between list-none">
+                            <span>Сохраняется ли прогресс и тепловая карта при закрытии сайта?</span>
+                            <span class="text-cyan-400 group-open:rotate-45 transition-transform text-xl">+</span>
+                        </summary>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-3 leading-relaxed">
+                            Да, все рекорды и статистика по каждой ячейке таблицы Пифагора автоматически сохраняются в памяти вашего браузера на телефоне или компьютере без регистрации.
+                        </p>
+                    </details>
+                </div>
+
+            </div>
+        </article>
+
+    </main>
+
+    <!-- ====================================================================== -->
+    <!-- 6. ПОДВАЛ (FOOTER) + СКРЫТАЯ НАСТРОЙКА КОНТАКТОВ ВЛАДЕЛЬЦА САЙТА      -->
+    <!-- ====================================================================== -->
+    <footer class="border-t border-pulse-border bg-pulse-bg py-8 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-zinc-300">MathPulse</span>
+                <span>•</span>
+                <span>Методика автоматизации устного счёта • Репетитор Виктор Соколов</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button type="button" onclick="openCheatSheetModal()" class="hover:text-cyan-400 transition cursor-pointer">
+                    Памятка 14 дней
+                </button>
+                <button type="button" onclick="openOwnerSettings()" class="flex items-center gap-1 text-zinc-600 hover:text-zinc-300 transition cursor-pointer" title="Настройки контактов владельца сайта">
+                    <span>⚙️</span> Настройка бота
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ====================================================================== -->
+    <!-- МОДАЛЬНОЕ ОКНО 1: ПАМЯТКА-ШПАРГАЛКА + ТРЕКЕР НА 14 ДНЕЙ                -->
+    <!-- ====================================================================== -->
+    <div id="modal-cheatsheet" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-pulse-card border border-pulse-border rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-pulse-border pb-3">
+                <h3 class="text-lg font-black text-white">🎁 Памятка: 14 сложных примеров + Трекер</h3>
+                <button type="button" onclick="closeModal('modal-cheatsheet')" class="w-8 h-8 rounded-lg bg-pulse-surface text-zinc-400 hover:text-white flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs text-zinc-300">
+                <p class="text-zinc-400">Распечатайте или сохраните на телефон. Тренируйте по 10 минут в день:</p>
+                <div class="grid grid-cols-2 gap-2 font-digits text-sm">
+                    <div class="p-2.5 rounded-xl bg-pulse-surface border border-pulse-border flex justify-between"><span>3 × 7 = 21</span><span class="text-zinc-500">7 × 3</span></div>
+                    <div class="p-2.5 rounded-xl bg-pulse-surface border border-pulse-border flex justify-between"><span>3 × 8 = 24</span><span class="text-zinc-500">8 × 3</span></div>
+                    <div class="p-2.5 rounded-xl bg-pulse-surface border border-pulse-border flex justify-between"><span>4 × 7 = 28</span><span class="text-zinc-500">7 × 4</span></div>
+                    <div class="p-2.5 rounded-xl bg-pulse-surface border border-pulse-border flex justify-between"><span>4 × 8 = 32</span><span class="text-zinc-500">8 × 4</span></div>
+                    <div class="p-2.5 rounded-xl bg-pulse-surface border border-pulse-border flex justify-between"><span>6 × 7 = 42</span><span class="text-zinc-500">7 × 6</span></div>
+                    <div class="p-2.5 rounded-xl bg-pulse-surface border border-pulse-border flex justify-between"><span>6 × 8 = 48</span><span class="text-zinc-500">8 × 6</span></div>
+                    <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/40 flex justify-between text-cyan-300 font-bold"><span>7 × 8 = 56</span><span>8 × 7</span></div>
+                    <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/40 flex justify-between text-cyan-300 font-bold"><span>8 × 9 = 72</span><span>9 × 8</span></div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+                    <div class="font-bold text-emerald-300">📅 Схема на каждый день (13 минут):</div>
+                    <div>• <strong>Утро (3 мин):</strong> Повторить вчерашние красные ячейки.</div>
+                    <div>• <strong>День (5 мин):</strong> Режим «Спринт на автоматизм» на скорость (цель: до 3 сек на ответ).</div>
+                    <div>• <strong>Вечер (5 мин):</strong> Игра «Охота на ошибку» вместе с родителем.</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button type="button" onclick="copyCheatSheetText()" id="btn-copy-cheatsheet" class="flex-1 py-3.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+                    📋 Скопировать памятку в телефон
+                </button>
+                <a href="#tutor-section" onclick="closeModal('modal-cheatsheet')" class="py-3.5 px-4 rounded-xl bg-pulse-surface border border-pulse-border text-white font-bold text-xs text-center hover:bg-zinc-800 transition">
+                    Записаться на урок
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- МОДАЛЬНОЕ ОКНО 2: НАСТРОЙКА TELEGRAM-БОТА ДЛЯ ВЛАДЕЛЬЦА САЙТА          -->
+    <!-- ====================================================================== -->
+    <div id="modal-owner" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-pulse-card border border-pulse-border rounded-3xl max-w-md w-full p-6 space-y-4 animate-pop">
+            <div class="flex items-center justify-between border-b border-pulse-border pb-3">
+                <h3 class="text-base font-black text-white">⚙️ Настройка приёма заявок</h3>
+                <button type="button" onclick="closeModal('modal-owner')" class="w-8 h-8 rounded-lg bg-pulse-surface text-zinc-400 hover:text-white flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-xs text-zinc-400">
+                Укажите ваш логин Telegram (без @) или ник вашего бота, куда будут уходить заявки родителей с результатами диагностики:
+            </p>
+            <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">Telegram username (например: qvalmont)</label>
+                <input type="text" id="owner-tg-input" placeholder="qvalmont"
+                    class="w-full px-4 py-3 rounded-xl bg-pulse-surface border border-pulse-border text-sm text-white outline-none focus:border-cyan-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-zinc-300 mb-1">Имя репетитора в оффере</label>
+                <input type="text" id="owner-name-input" placeholder="Виктор Соколов"
+                    class="w-full px-4 py-3 rounded-xl bg-pulse-surface border border-pulse-border text-sm text-white outline-none focus:border-cyan-500">
+            </div>
+            <button type="button" onclick="saveOwnerSettings()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs uppercase tracking-wider transition cursor-pointer">
+                Сохранить настройки
+            </button>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- МОДАЛЬНОЕ ОКНО 3: ЗОНА ПЕРЕЗАГРУЗКИ / ОТДЫХА МЕЖДУ ЗАХОДАМИ (3 МИН)     -->
+    <!-- ====================================================================== -->
+    <div id="modal-break" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-pulse-card border border-purple-500/40 rounded-3xl max-w-lg w-full p-5 sm:p-7 space-y-5 animate-pop shadow-2xl shadow-purple-500/10 no-select">
+            
+            <!-- Шапка переменки -->
+            <div class="flex items-center justify-between border-b border-pulse-border pb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🎮</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-white leading-tight">Переменка: разгрузка мозга</h3>
+                        <p class="text-[11px] text-zinc-400">Никаких цифр! Отдохни перед следующим рывком</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/30 font-digits text-xs sm:text-sm font-bold text-purple-300">
+                        ⏳ <span id="break-timer-display">03:00</span>
+                    </div>
+                    <button type="button" onclick="closeBreakZone()" class="w-8 h-8 rounded-xl bg-pulse-surface text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <!-- Переключатель мини-игр -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-pulse-surface border border-pulse-border">
+                <button type="button" id="tab-break-pop" onclick="switchBreakGame('pop')" class="py-2.5 px-3 rounded-xl bg-purple-500/20 border border-purple-500/50 text-purple-200 font-bold text-xs transition cursor-pointer">
+                    🫧 Неоновый Поп-ит
+                </button>
+                <button type="button" id="tab-break-catch" onclick="switchBreakGame('catch')" class="py-2.5 px-3 rounded-xl border border-transparent text-zinc-400 hover:text-white font-bold text-xs transition cursor-pointer">
+                    ⚡ Ловец комет (реакция)
+                </button>
+            </div>
+
+            <!-- ИГРА 1: НЕОНОВЫЙ ДЗЕН ПОП-ИТ -->
+            <div id="break-game-pop" class="space-y-4">
+                <div class="flex items-center justify-between text-xs px-1">
+                    <span class="text-zinc-400">Лопай пузырьки — они сами восстановятся!</span>
+                    <span class="font-digits font-bold text-cyan-400">Хлопков: <span id="pop-counter">0</span></span>
+                </div>
+
+                <div id="popit-grid" class="grid grid-cols-6 gap-2.5 sm:gap-3 p-4 rounded-2xl bg-pulse-bg border border-pulse-border">
+                    <!-- 30 неоновых пузырьков генерируются JS -->
+                </div>
+
+                <div class="flex justify-center">
+                    <button type="button" onclick="resetPopitBoard()" class="px-4 py-2 rounded-xl bg-pulse-surface hover:bg-zinc-800 border border-pulse-border text-xs font-semibold text-zinc-300 transition cursor-pointer">
+                        🔄 Надуть все заново
+                    </button>
+                </div>
+            </div>
+
+            <!-- ИГРА 2: ЛОВЕЦ КОМЕТ (РЕАКЦИЯ И ВНИМАНИЕ) -->
+            <div id="break-game-catch" class="hidden space-y-3">
+                <div class="flex items-center justify-between text-xs px-1">
+                    <span class="text-zinc-400">Лови <strong class="text-cyan-400">⭐</strong> и <strong class="text-emerald-400">💎</strong>, не трогай <strong class="text-rose-400">💣</strong>!</span>
+                    <div class="flex items-center gap-3 font-digits font-bold">
+                        <span class="text-amber-400">Очки: <span id="catch-score">0</span></span>
+                        <span class="text-zinc-500">Рекорд: <span id="catch-best">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Игровое поле 4x4 -->
+                <div id="catch-arena" class="grid grid-cols-4 gap-2.5 p-3.5 rounded-2xl bg-pulse-bg border border-pulse-border relative">
+                    <!-- 16 ячеек генерируются JS -->
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                    <button type="button" id="btn-start-catch" onclick="startCatchMiniGame()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 text-zinc-950 font-black text-xs uppercase tracking-wider transition cursor-pointer">
+                        🚀 Запустить 30-сек раунд
+                    </button>
+                    <span id="catch-round-timer" class="font-digits text-sm font-bold text-zinc-400 px-3 py-2 rounded-xl bg-pulse-surface border border-pulse-border">
+                        30с
+                    </span>
+                </div>
+            </div>
+
+            <!-- Кнопка возврата к тренировке -->
+            <button type="button" onclick="closeBreakZone()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-pointer">
+                ⚡ Голова отдохнула — вернуться к примерам!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * КОНФИГУРАЦИЯ ВЛАДЕЛЬЦА САЙТА (можно менять прямо здесь или через шестерёнку)
+         * ============================================================================
+         */
+        let TUTOR_CONFIG = {
+            telegramUsername: 'qvalmont', // Ваш ник в Telegram или ник бота (без @)
+            tutorName: 'Виктор Соколов'
+        };
+
+        /**
+         * ============================================================================
+         * КОНСТАНТЫ, ЛАЙФХАКИ И СОСТОЯНИЕ ТРЕНАЖЁРА
+         * ============================================================================
+         */
+        const FAST_LIMIT_MS = 3000;   // <= 3.0 сек — рабочий порог автоматизма (изумрудный)
+        const SLOW_LIMIT_MS = 4500;   // > 3.0 и <= 4.5 сек — Долго (янтарный), > 4.5 сек — Очень долго
+        const MILESTONES = [20, 28, 34, 40, 46, 52, 60];
+
+        // 14 самых проблемных комбинаций из методики
+        const HARD_COMBINATIONS = [
+            [3, 4], [3, 7], [3, 8], [3, 9],
+            [4, 6], [4, 7], [4, 8], [4, 9],
+            [6, 7], [6, 8], [6, 9],
+            [7, 8], [7, 9],
+            [8, 9]
+        ];
+
+        // Подсказки-закономерности для инспектора тепловой карты
+        const MEMORY_TRICKS = {
+            '7x8': 'Последовательность цифр по порядку: 5, 6, 7, 8 → 56 = 7 × 8! Или 7 × 7 (49) + 7 = 56.',
+            '8x7': 'От перестановки множителей произведение не меняется: 7 × 8 = 56 (цифры 5, 6, 7, 8 по порядку).',
+            '6x7': 'Шестью семь — сорок два! Или считаем от 6 × 6 (36) + 6 = 42.',
+            '7x6': 'Шестью семь — сорок два (36 + 6 = 42).',
+            '6x8': 'Опорный факт: 5 × 8 = 40, добавляем ещё одну восьмёрку → 48.',
+            '8x6': '5 × 8 = 40, плюс ещё 8 = 48. Также рифмуется: «шестью восемь — сорок восемь».',
+            '8x9': 'Трюк на 9: первая цифра на 1 меньше 8 (это 7), вторая дополняет до 9 (это 2) → 72.',
+            '9x8': '80 минус 8 = 72. Или по правилу девятки: 7 и 2 (7 + 2 = 9).',
+            '7x9': '70 минус 7 = 63. Или по правилу девятки: первая цифра 6 (7-1), вторая 3 (6+3=9) → 63.',
+            '9x7': '70 минус 7 = 63.',
+            '6x9': '60 минус 6 = 54. Первая цифра 5 (6-1), вторая 4 (5+4=9).',
+            '9x6': '60 минус 6 = 54.',
+            '4x7': 'Дважды 7 = 14, и ещё раз удваиваем → 28.',
+            '7x4': 'Умножение на 4 — это двойное удвоение: 7 × 2 = 14, 14 × 2 = 28.',
+            '4x8': 'Дважды 8 = 16, и ещё удваиваем → 32.',
+            '8x4': '16 + 16 = 32.',
+            '3x8': 'Три восьмёрки: 16 + 8 = 24 (как часов в сутках).',
+            '8x3': '24 часа в сутках = 3 × 8.'
+        };
+
+        let appState = {
+            selectedMode: 'diag',   // 'diag' | 'sprint' | 'hard' | 'hunt' | 'rhythm' | 'weak'
+            selectedTimeLimit: 'auto', // 'auto' | 0 (без таймера) | число секунд
+            autoSubmit: true,
+            soundEnabled: true,
+            bestRecord: 0,
+            // Статистика по каждой ячейке "a_b": { attempts, errors, totalTimeMs, lastCategory }
+            heatmapStats: {},
+            lastSessionSummary: null
+        };
+
+        let session = {
+            questions: [],
+            index: 0,
+            results: [],
+            streak: 0,
+            sessionStartTime: 0,
+            startTime: 0,
+            timerId: null,
+            animId: null,
+            initialSeconds: 0,
+            secondsLeft: 0,
+            locked: false,
+            huntPhase: 'choice',    // 'choice' | 'fix'
+            rhythmLimitMs: SLOW_LIMIT_MS     // Стартовый темп в режиме ритма (ускоряется до FAST_LIMIT_MS)
+        };
+
+        /**
+         * ============================================================================
+         * ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+         * ============================================================================
+         */
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!appState.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(680, now);
+                    gain.gain.setValueAtTime(0.03, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                    osc.start(now);
+                    osc.stop(now + 0.035);
+                } else if (type === 'fast') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(880, now + 0.06);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'slow') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(165, now);
+                    osc.frequency.linearRampToValueAtTime(115, now + 0.22);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === 'finish') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            const icon = appState.soundEnabled ? '🔊' : '🔇';
+            document.getElementById('setup-sound-icon').textContent = icon;
+            document.getElementById('setup-sound-text').textContent = appState.soundEnabled ? 'Звук вкл' : 'Звук выкл';
+            document.getElementById('play-sound-icon').textContent = icon;
+        }
+
+        /**
+         * ============================================================================
+         * ХРАНЕНИЕ ДАННЫХ (localStorage) И ОБНОВЛЕНИЕ UI
+         * ============================================================================
+         */
+        function loadStorageData() {
+            try {
+                const raw = localStorage.getItem('mathpulse_state_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState.bestRecord = Math.max(0, parsed.bestRecord || 0);
+                    appState.heatmapStats = parsed.heatmapStats || {};
+                    for (const stat of Object.values(appState.heatmapStats)) {
+                        if (stat.lastCategory === 'error') continue;
+                        if (Number.isFinite(stat.lastTimeMs)) {
+                            stat.lastCategory = stat.lastTimeMs <= FAST_LIMIT_MS ? 'fast' : 'slow';
+                        } else if (stat.lastCategory === 'slow') {
+                            stat.lastCategory = 'none';
+                        }
+                    }
+                }
+                const savedOwner = localStorage.getItem('mathpulse_owner_v1');
+                if (savedOwner) {
+                    TUTOR_CONFIG = { ...TUTOR_CONFIG, ...JSON.parse(savedOwner) };
+                }
+            } catch (e) {}
+            renderMilestones();
+            renderPythagorasHeatmap();
+        }
+
+        function saveStorageData() {
+            try {
+                localStorage.setItem('mathpulse_state_v2', JSON.stringify({
+                    bestRecord: appState.bestRecord,
+                    heatmapStats: appState.heatmapStats
+                }));
+            } catch (e) {}
+        }
+
+        function renderMilestones() {
+            document.getElementById('header-best-score').textContent = appState.bestRecord;
+            const nextGoal = MILESTONES.find(m => m > appState.bestRecord) || 60;
+            document.getElementById('next-goal-label').textContent =
+                appState.bestRecord >= 60 ? 'Все цели выполнены! 🏆' : `Следующая цель: ${nextGoal} ответов`;
+
+            const grid = document.getElementById('milestones-grid');
+            grid.innerHTML = '';
+            MILESTONES.forEach(val => {
+                const done = appState.bestRecord >= val;
+                const isNext = val === nextGoal && appState.bestRecord < 60;
+                const cell = document.createElement('div');
+                cell.className = `py-2 rounded-xl text-center font-digits text-xs sm:text-sm font-extrabold border transition-all ${
+                    done
+                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                        : isNext
+                            ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-sm shadow-cyan-500/30'
+                            : 'bg-pulse-surface/60 border-pulse-border text-zinc-500'
+                }`;
+                cell.textContent = done ? `✓ ${val}` : val;
+                grid.appendChild(cell);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * ВЫБОР РЕЖИМА И ГЕНЕРАЦИЯ ПРИМЕРОВ
+         * ============================================================================
+         */
+        function selectMode(mode) {
+            appState.selectedMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === mode;
+                const spanClass = btn.classList.contains('lg:col-span-2') ? 'sm:col-span-2 lg:col-span-2' : '';
+                btn.className = active
+                    ? `mode-btn text-left p-4 rounded-2xl border-2 border-cyan-500 bg-cyan-500/10 transition-all ${spanClass}`
+                    : `mode-btn text-left p-4 rounded-2xl border border-pulse-border bg-pulse-surface/60 hover:border-zinc-600 transition-all ${spanClass}`;
+            });
+            updateTimePresetHint();
+        }
+
+        function selectTimeLimit(val) {
+            appState.selectedTimeLimit = val;
+            document.getElementById('custom-minutes-input').value = '';
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                const isActive = String(btn.dataset.time) === String(val);
+                btn.className = isActive
+                    ? 'time-btn px-3 py-2 rounded-xl border-2 border-cyan-500 bg-cyan-500/15 text-cyan-300 font-digits text-xs font-bold transition cursor-pointer'
+                    : 'time-btn px-3 py-2 rounded-xl border border-pulse-border bg-pulse-card hover:border-zinc-600 text-zinc-300 font-digits text-xs font-bold transition cursor-pointer';
+            });
+            updateTimePresetHint();
+        }
+
+        function selectCustomMinutes(rawVal) {
+            const mins = parseInt(rawVal, 10);
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.className = 'time-btn px-3 py-2 rounded-xl border border-pulse-border bg-pulse-card hover:border-zinc-600 text-zinc-300 font-digits text-xs font-bold transition cursor-pointer';
+            });
+            if (!mins || mins <= 0) {
+                selectTimeLimit('auto');
+                return;
+            }
+            const clamped = Math.min(60, mins);
+            appState.selectedTimeLimit = clamped * 60;
+            updateTimePresetHint();
+        }
+
+        function updateTimePresetHint() {
+            const hint = document.getElementById('time-preset-hint');
+            if (!hint) return;
+            const autoMap = {
+                diag: 'Авто: 2 мин',
+                sprint: 'Авто: 3 мин (60 примеров)',
+                hard: 'Авто: без таймера',
+                hunt: 'Авто: без таймера',
+                rhythm: 'Авто: без таймера',
+                weak: 'Авто: без таймера'
+            };
+            if (appState.selectedTimeLimit === 'auto') {
+                hint.textContent = autoMap[appState.selectedMode] || 'Авто (по выбранному режиму)';
+            } else if (appState.selectedTimeLimit === 0) {
+                hint.textContent = 'Спокойный режим без ограничения времени';
+            } else {
+                const m = Math.round(appState.selectedTimeLimit / 60);
+                hint.textContent = `Установлен таймер: ${m} мин`;
+            }
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateQuestionsForMode(mode, customPairs = null) {
+            let pool = [];
+
+            if (customPairs && customPairs.length > 0) {
+                while (pool.length < Math.max(15, customPairs.length * 2)) {
+                    pool.push(...shuffleArray(customPairs));
+                }
+                pool = pool.slice(0, 24);
+            } else if (mode === 'hard') {
+                const expanded = [];
+                HARD_COMBINATIONS.forEach(([a, b]) => {
+                    expanded.push({ a, b });
+                    expanded.push({ a: b, b: a });
+                });
+                pool = shuffleArray(expanded).slice(0, 25);
+            } else {
+                const allPairs = [];
+                for (let a = 2; a <= 9; a++) {
+                    for (let b = 2; b <= 9; b++) {
+                        allPairs.push({ a, b });
+                    }
+                }
+                const count = mode === 'diag' ? 30 : mode === 'sprint' ? 60 : mode === 'hunt' ? 20 : 25;
+                while (pool.length < count) {
+                    pool.push(...shuffleArray(allPairs));
+                }
+                pool = pool.slice(0, count);
+            }
+
+            // Избегаем двух одинаковых примеров подряд
+            for (let i = 1; i < pool.length; i++) {
+                if (pool[i].a === pool[i - 1].a && pool[i].b === pool[i - 1].b) {
+                    const swapIdx = (i + 1) % pool.length;
+                    [pool[i], pool[swapIdx]] = [pool[swapIdx], pool[i]];
+                }
+            }
+
+            return pool.map(item => {
+                const realAnswer = item.a * item.b;
+                if (mode === 'hunt') {
+                    const isHuntTrue = Math.random() < 0.45;
+                    let shownAnswer = realAnswer;
+                    if (!isHuntTrue) {
+                        const offsets = [-8, -7, -6, -4, -2, +2, +4, +6, +7, +8];
+                        const delta = offsets[Math.floor(Math.random() * offsets.length)];
+                        shownAnswer = Math.max(4, realAnswer + delta);
+                        if (shownAnswer === realAnswer) shownAnswer += 2;
+                    }
+                    return { a: item.a, b: item.b, answer: realAnswer, isHuntTrue, shownAnswer };
+                }
+                return { a: item.a, b: item.b, answer: realAnswer };
+            });
+        }
+
+        function switchScreen(screenId) {
+            ['screen-setup', 'screen-play', 'screen-results'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function startSession(customPairs = null) {
+            stopAllTimers();
+            appState.autoSubmit = document.getElementById('auto-submit-toggle').checked;
+
+            const activeMode = customPairs ? 'weak' : appState.selectedMode;
+            const modeTitles = {
+                diag: 'Диагностика',
+                sprint: 'Спринт 60',
+                hard: 'Сложные',
+                hunt: 'Охота на ошибку',
+                rhythm: 'Режим ритма',
+                weak: 'Работа над ошибками'
+            };
+
+            session.questions = generateQuestionsForMode(activeMode, customPairs);
+            session.index = 0;
+            session.results = [];
+            session.streak = 0;
+            session.sessionStartTime = performance.now();
+            session.locked = false;
+            session.rhythmLimitMs = SLOW_LIMIT_MS;
+
+            document.getElementById('play-mode-title').textContent = modeTitles[activeMode] || 'Тренировка';
+            document.getElementById('q-total').textContent = session.questions.length;
+            document.getElementById('streak-counter').textContent = '0';
+
+            // Настройка таймера раунда (с учётом ручного выбора пользователя)
+            const defaultTimeLimits = { diag: 120, sprint: 180, hard: 0, hunt: 0, rhythm: 0, weak: 0 };
+            session.initialSeconds = appState.selectedTimeLimit === 'auto'
+                ? (defaultTimeLimits[activeMode] || 0)
+                : Number(appState.selectedTimeLimit);
+            session.secondsLeft = session.initialSeconds;
+            session.hasTimeLimit = session.secondsLeft > 0;
+            updateSessionTimerUI();
+
+            if (session.hasTimeLimit) {
+                session.timerId = setInterval(() => {
+                    session.secondsLeft--;
+                    updateSessionTimerUI();
+                    if (session.secondsLeft <= 0) {
+                        finishSession();
+                    }
+                }, 1000);
+            }
+
+            switchScreen('screen-play');
+            renderQuestion();
+        }
+
+        function updateSessionTimerUI() {
+            const el = document.getElementById('session-timer');
+            if (!session.hasTimeLimit) {
+                el.textContent = '∞';
+                el.className = 'font-digits font-bold text-sm sm:text-base text-cyan-400';
+                return;
+            }
+            const m = Math.floor(Math.max(0, session.secondsLeft) / 60).toString().padStart(2, '0');
+            const s = (Math.max(0, session.secondsLeft) % 60).toString().padStart(2, '0');
+            el.textContent = `${m}:${s}`;
+            el.className = session.secondsLeft <= 10
+                ? 'font-digits font-bold text-sm sm:text-base text-rose-400 animate-pulse'
+                : 'font-digits font-bold text-sm sm:text-base text-white';
+        }
+
+        function renderQuestion() {
+            if (session.index >= session.questions.length) {
+                finishSession();
+                return;
+            }
+
+            session.locked = false;
+            session.startTime = performance.now();
+
+            const q = session.questions[session.index];
+            const total = session.questions.length;
+
+            document.getElementById('q-current').textContent = session.index + 1;
+            document.getElementById('round-progress-bar').style.width = `${(session.index / total) * 100}%`;
+
+            // Сброс стилей карточки
+            const card = document.getElementById('question-card');
+            card.className = 'bg-pulse-card border-2 border-pulse-border rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden transition-colors duration-150 no-select';
+            document.getElementById('instant-feedback-badge').classList.add('hidden');
+
+            // Бейдж ритма
+            const rhythmBadge = document.getElementById('rhythm-badge');
+            if (appState.selectedMode === 'rhythm') {
+                rhythmBadge.classList.remove('hidden');
+                rhythmBadge.textContent = `🥁 Темп: ${(session.rhythmLimitMs / 1000).toFixed(1)} сек`;
+                rhythmBadge.classList.remove('beat-pulse');
+                void rhythmBadge.offsetWidth;
+                rhythmBadge.classList.add('beat-pulse');
+            } else {
+                rhythmBadge.classList.add('hidden');
+            }
+
+            // Отображение стандартного примера или "Охоты на ошибку"
+            const stdBox = document.getElementById('standard-box');
+            const huntBox = document.getElementById('hunt-box');
+            const numpad = document.getElementById('touch-numpad');
+
+            if (q.hasOwnProperty('isHuntTrue')) {
+                session.huntPhase = 'choice';
+                stdBox.classList.add('hidden');
+                huntBox.classList.remove('hidden');
+                document.getElementById('hunt-buttons-row').classList.remove('hidden');
+                document.getElementById('hunt-fix-row').classList.add('hidden');
+                document.getElementById('hunt-expression-label').innerHTML =
+                    `${q.a} × ${q.b} = <span class="text-cyan-400">${q.shownAnswer}</span>`;
+                numpad.classList.add('opacity-35', 'pointer-events-none');
+            } else {
+                huntBox.classList.add('hidden');
+                stdBox.classList.remove('hidden');
+                numpad.classList.remove('opacity-35', 'pointer-events-none');
+                document.getElementById('expression-label').textContent = `${q.a} × ${q.b}`;
+                const inp = document.getElementById('answer-input');
+                inp.value = '';
+            }
+
+            animateSpeedBar();
+        }
+
+        function animateSpeedBar() {
+            if (session.animId) cancelAnimationFrame(session.animId);
+            const bar = document.getElementById('speed-indicator-bar');
+            const maxSpan = appState.selectedMode === 'rhythm' ? session.rhythmLimitMs : 5000;
+
+            function loop(now) {
+                if (session.locked) return;
+                const elapsed = now - session.startTime;
+                const pct = Math.max(0, 100 - (elapsed / maxSpan) * 100);
+                bar.style.width = `${pct}%`;
+
+                if (elapsed <= FAST_LIMIT_MS) {
+                    bar.className = 'h-full bg-emerald-500 transition-none';
+                } else if (elapsed <= SLOW_LIMIT_MS) {
+                    bar.className = 'h-full bg-amber-500 transition-none';
+                } else {
+                    bar.className = 'h-full bg-rose-500 transition-none';
+                }
+                session.animId = requestAnimationFrame(loop);
+            }
+            session.animId = requestAnimationFrame(loop);
+        }
+
+        /**
+         * ============================================================================
+         * ВВОД ОТВЕТОВ (АВТО-ПРОВЕРКА ПРИ ВВОДЕ НУЖНОГО ЧИСЛА ЦИФР + КЛАВИАТУРА)
+         * ============================================================================
+         */
+        function getActiveInputBox() {
+            const q = session.questions[session.index];
+            if (!q) return null;
+            if (q.hasOwnProperty('isHuntTrue')) {
+                return session.huntPhase === 'fix' ? document.getElementById('hunt-fix-input') : null;
+            }
+            return document.getElementById('answer-input');
+        }
+
+        function inputDigit(digit) {
+            if (session.locked) return;
+            const box = getActiveInputBox();
+            if (!box || box.value.length >= 2) return;
+
+            playSound('click');
+            box.value += digit;
+
+            // Авто-проверка: если введено столько же цифр, сколько в правильном ответе
+            const q = session.questions[session.index];
+            const expectedLen = String(q.answer).length;
+            if (appState.autoSubmit && box.value.length === expectedLen) {
+                setTimeout(() => evaluateInputAnswer(), 70);
+            }
+        }
+
+        function inputBackspace() {
+            if (session.locked) return;
+            const box = getActiveInputBox();
+            if (!box) return;
+            playSound('click');
+            box.value = box.value.slice(0, -1);
+        }
+
+        function submitManualAnswer() {
+            if (session.locked) return;
+            evaluateInputAnswer();
+        }
+
+        function handleHuntDecision(saidTrue) {
+            if (session.locked) return;
+            const q = session.questions[session.index];
+            if (!q || !q.hasOwnProperty('isHuntTrue')) return;
+
+            const elapsed = performance.now() - session.startTime;
+
+            if (saidTrue) {
+                const ok = q.isHuntTrue === true;
+                finalizeQuestionAnswer(q, ok ? q.shownAnswer : `${q.shownAnswer} (пропустил ошибку)`, ok, elapsed);
+            } else {
+                if (q.isHuntTrue === true) {
+                    finalizeQuestionAnswer(q, 'ложная тревога', false, elapsed);
+                } else {
+                    playSound('click');
+                    session.huntPhase = 'fix';
+                    document.getElementById('hunt-buttons-row').classList.add('hidden');
+                    document.getElementById('hunt-fix-row').classList.remove('hidden');
+                    document.getElementById('touch-numpad').classList.remove('opacity-35', 'pointer-events-none');
+                    document.getElementById('hunt-fix-input').value = '';
+                }
+            }
+        }
+
+        function evaluateInputAnswer() {
+            if (session.locked) return;
+            const q = session.questions[session.index];
+            const box = getActiveInputBox();
+            if (!q || !box || box.value.trim() === '') return;
+
+            const val = parseInt(box.value, 10);
+            const elapsed = performance.now() - session.startTime;
+            const isCorrect = val === q.answer;
+
+            finalizeQuestionAnswer(q, val, isCorrect, elapsed);
+        }
+
+        function finalizeQuestionAnswer(q, userAnswer, isCorrect, timeMs) {
+            session.locked = true;
+            if (session.animId) cancelAnimationFrame(session.animId);
+
+            // Определение категории
+            let category = 'error';
+            if (isCorrect) {
+                category = timeMs <= FAST_LIMIT_MS ? 'fast' : 'slow';
+                session.streak++;
+            } else {
+                session.streak = 0;
+            }
+            document.getElementById('streak-counter').textContent = session.streak;
+
+            // В режиме ритма плавно ускоряем темп при верных ответах
+            if (appState.selectedMode === 'rhythm' && isCorrect) {
+                session.rhythmLimitMs = Math.max(FAST_LIMIT_MS, session.rhythmLimitMs - 70);
+            }
+
+            // Запись в сессию и обновление тепловой карты
+            session.results.push({
+                a: q.a,
+                b: q.b,
+                answer: q.answer,
+                userAnswer,
+                isCorrect,
+                timeMs,
+                category
+            });
+
+            updateCellHeatmapStats(q.a, q.b, isCorrect, timeMs, category);
+
+            // Обратная связь на карточке
+            const card = document.getElementById('question-card');
+            const badge = document.getElementById('instant-feedback-badge');
+            badge.classList.remove('hidden');
+            const secStr = (timeMs / 1000).toFixed(1);
+
+            if (category === 'fast') {
+                playSound('fast');
+                card.classList.add('border-emerald-500', 'glow-emerald');
+                badge.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                badge.textContent = `⚡ Быстро (${secStr}с)`;
+            } else if (category === 'slow') {
+                playSound('slow');
+                card.classList.add('border-amber-500', 'glow-amber');
+                badge.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                badge.textContent = `⏳ Верно, но долго (${secStr}с)`;
+            } else {
+                playSound('error');
+                card.classList.add('border-rose-500', 'glow-rose', 'animate-shake');
+                badge.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                badge.textContent = `✕ Ошибка! Верно: ${q.a} × ${q.b} = ${q.answer}`;
+            }
+
+            const pause = category === 'error' ? 1100 : 280;
+            setTimeout(() => {
+                session.index++;
+                renderQuestion();
+            }, pause);
+        }
+
+        // Поддержка физической клавиатуры на ПК
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('screen-play').classList.contains('hidden')) return;
+            if (session.locked) return;
+
+            const q = session.questions[session.index];
+            if (!q) return;
+
+            if (q.hasOwnProperty('isHuntTrue') && session.huntPhase === 'choice') {
+                if (e.key === '1' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    handleHuntDecision(true);
+                } else if (e.key === '2' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    handleHuntDecision(false);
+                }
+                return;
+            }
+
+            if (e.key >= '0' && e.key <= '9') {
+                e.preventDefault();
+                inputDigit(e.key);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                e.preventDefault();
+                inputBackspace();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                submitManualAnswer();
+            }
+        });
+
+        function stopAllTimers() {
+            if (session.timerId) {
+                clearInterval(session.timerId);
+                session.timerId = null;
+            }
+            if (session.animId) {
+                cancelAnimationFrame(session.animId);
+                session.animId = null;
+            }
+        }
+
+        function abortSession() {
+            stopAllTimers();
+            if (session.results.length > 0) {
+                finishSession();
+            } else {
+                backToSetup();
+            }
+        }
+
+        function backToSetup() {
+            stopAllTimers();
+            switchScreen('screen-setup');
+            renderMilestones();
+            renderPythagorasHeatmap();
+        }
+
+        /**
+         * ============================================================================
+         * ТЕПЛОВАЯ КАРТА ТАБЛИЦЫ ПИФАГОРА (2×2 — 9×9)
+         * ============================================================================
+         */
+        function updateCellHeatmapStats(a, b, isCorrect, timeMs, category) {
+            const key = `${a}_${b}`;
+            const prev = appState.heatmapStats[key] || { attempts: 0, errors: 0, totalTimeMs: 0, lastCategory: 'none' };
+
+            prev.attempts += 1;
+            if (!isCorrect) prev.errors += 1;
+            prev.totalTimeMs += timeMs;
+            prev.lastCategory = category;
+            prev.lastTimeMs = timeMs;
+
+            appState.heatmapStats[key] = prev;
+            saveStorageData();
+        }
+
+        function renderPythagorasHeatmap() {
+            const grid = document.getElementById('pythagoras-grid');
+            grid.innerHTML = '';
+
+            // Верхний левый угол "×"
+            const corner = document.createElement('div');
+            corner.className = 'aspect-square rounded-lg bg-pulse-surface flex items-center justify-center font-digits font-black text-cyan-400 text-xs sm:text-sm';
+            corner.textContent = '×';
+            grid.appendChild(corner);
+
+            // Шапка столбцов 2..9
+            for (let b = 2; b <= 9; b++) {
+                const th = document.createElement('div');
+                th.className = 'aspect-square rounded-lg bg-pulse-surface flex items-center justify-center font-digits font-bold text-zinc-400 text-xs sm:text-sm';
+                th.textContent = b;
+                grid.appendChild(th);
+            }
+
+            let weakCount = 0;
+
+            // Строки 2..9
+            for (let a = 2; a <= 9; a++) {
+                // Заголовок строки
+                const rowHead = document.createElement('div');
+                rowHead.className = 'aspect-square rounded-lg bg-pulse-surface flex items-center justify-center font-digits font-bold text-zinc-400 text-xs sm:text-sm';
+                rowHead.textContent = a;
+                grid.appendChild(rowHead);
+
+                for (let b = 2; b <= 9; b++) {
+                    const key = `${a}_${b}`;
+                    const stat = appState.heatmapStats[key];
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+
+                    let colorClass = 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:border-zinc-600';
+                    if (stat && stat.attempts > 0) {
+                        const avgMs = stat.totalTimeMs / stat.attempts;
+                        if (stat.lastCategory === 'error' || (stat.errors / stat.attempts) > 0.35) {
+                            colorClass = 'bg-rose-500/25 border-rose-500/60 text-rose-200 hover:bg-rose-500/40';
+                            weakCount++;
+                        } else if (avgMs > FAST_LIMIT_MS || stat.lastCategory === 'slow') {
+                            colorClass = 'bg-amber-500/25 border-amber-500/60 text-amber-200 hover:bg-amber-500/40';
+                            weakCount++;
+                        } else {
+                            colorClass = 'bg-emerald-500/25 border-emerald-500/60 text-emerald-200 hover:bg-emerald-500/40';
+                        }
+                    }
+
+                    cell.className = `aspect-square rounded-lg border font-digits font-bold text-[11px] sm:text-sm flex items-center justify-center transition cursor-pointer ${colorClass}`;
+                    cell.textContent = a * b;
+                    cell.onclick = () => inspectHeatmapCell(a, b);
+                    grid.appendChild(cell);
+                }
+            }
+
+            // Обновление счётчиков слабых ячеек
+            document.getElementById('heatmap-weak-count').textContent = weakCount;
+            const navBadge = document.getElementById('nav-weak-badge');
+            if (weakCount > 0) {
+                navBadge.textContent = weakCount;
+                navBadge.classList.remove('hidden');
+            } else {
+                navBadge.classList.add('hidden');
+            }
+        }
+
+        function inspectHeatmapCell(a, b) {
+            const key = `${a}_${b}`;
+            const stat = appState.heatmapStats[key];
+
+            document.getElementById('insp-expression').textContent = `${a} × ${b} = ${a * b}`;
+            const badge = document.getElementById('insp-status-badge');
+
+            if (!stat || stat.attempts === 0) {
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-zinc-800 text-zinc-400';
+                badge.textContent = 'Ещё не проверено';
+                document.getElementById('insp-avg-time').textContent = '—';
+                document.getElementById('insp-attempts').textContent = '0 / 0';
+            } else {
+                const avgSec = (stat.totalTimeMs / stat.attempts / 1000).toFixed(1);
+                document.getElementById('insp-avg-time').textContent = `${avgSec} сек`;
+                document.getElementById('insp-attempts').textContent = `${stat.attempts} / ${stat.errors}`;
+
+                if (stat.lastCategory === 'error' || (stat.errors / stat.attempts) > 0.35) {
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                    badge.textContent = '✕ Нужна отработка';
+                } else if ((stat.totalTimeMs / stat.attempts) > FAST_LIMIT_MS || stat.lastCategory === 'slow') {
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                    badge.textContent = '⏳ Долго вспоминает';
+                } else {
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    badge.textContent = '⚡ Автоматизм';
+                }
+            }
+
+            // Поиск лайфхака
+            const trickKey = `${a}x${b}`;
+            let trickText = MEMORY_TRICKS[trickKey];
+            if (!trickText) {
+                if (a === b) trickText = `Квадрат числа: ${a} × ${a} = ${a * a}. Опорный «остров» таблицы.`;
+                else if (a === 2 || b === 2) trickText = `Умножение на 2 — это просто сложение числа с самим собой.`;
+                else if (a === 5 || b === 5) trickText = `При умножении на 5 ответ всегда заканчивается на 0 или 5.`;
+                else trickText = `Используй перестановку (${b} × ${a} = ${a * b}) или опорный факт от пятёрки: 5 × ${b} = ${5 * b}.`;
+            }
+            document.getElementById('insp-trick').textContent = trickText;
+        }
+
+        function trainHeatmapWeakSpots() {
+            const weakPairs = [];
+            for (let a = 2; a <= 9; a++) {
+                for (let b = 2; b <= 9; b++) {
+                    const stat = appState.heatmapStats[`${a}_${b}`];
+                    if (stat && stat.attempts > 0) {
+                        const avgMs = stat.totalTimeMs / stat.attempts;
+                        if (stat.lastCategory === 'error' || stat.lastCategory === 'slow' || avgMs > FAST_LIMIT_MS || stat.errors > 0) {
+                            weakPairs.push({ a, b });
+                        }
+                    }
+                }
+            }
+
+            if (weakPairs.length === 0) {
+                // Если слабых ячеек нет, запускаем сложные комбинации
+                selectMode('hard');
+                scrollToTrainer();
+                startSession();
+                return;
+            }
+
+            scrollToTrainer();
+            startSession(weakPairs);
+        }
+
+        function resetHeatmapData() {
+            appState.heatmapStats = {};
+            saveStorageData();
+            renderPythagorasHeatmap();
+            inspectHeatmapCell(7, 8);
+        }
+
+        /**
+         * ============================================================================
+         * ИТОГИ СЕССИИ, КОПИРОВАНИЕ ОТЧЁТА И ВОРОНКА В TELEGRAM
+         * ============================================================================
+         */
+        function finishSession() {
+            stopAllTimers();
+            playSound('finish');
+            switchScreen('screen-results');
+            renderPythagorasHeatmap();
+
+            const total = session.results.length;
+            const fast = session.results.filter(r => r.category === 'fast');
+            const slow = session.results.filter(r => r.category === 'slow');
+            const err = session.results.filter(r => r.category === 'error');
+            const correctCount = fast.length + slow.length;
+
+            // Общее время прохождения раунда
+            const totalElapsedMs = Math.max(0, performance.now() - session.sessionStartTime);
+            const totalElapsedSec = Math.round(totalElapsedMs / 1000);
+            const mins = Math.floor(totalElapsedSec / 60).toString().padStart(2, '0');
+            const secs = (totalElapsedSec % 60).toString().padStart(2, '0');
+            const totalTimeFormatted = `${mins}:${secs}`;
+
+            const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+            const autoPct = total > 0 ? Math.round((fast.length / total) * 100) : 0;
+            const avgSec = total > 0
+                ? (session.results.reduce((s, r) => s + r.timeMs, 0) / total / 1000).toFixed(1)
+                : '0.0';
+
+            document.getElementById('res-score').textContent = `${correctCount} / ${total}`;
+            document.getElementById('res-total-time').textContent = totalTimeFormatted;
+            document.getElementById('res-avg-time').textContent = `${avgSec}с`;
+            document.getElementById('res-auto-pct').textContent = `${autoPct}%`;
+
+            const timeBonusEl = document.getElementById('res-time-bonus');
+            if (session.hasTimeLimit && session.secondsLeft > 0) {
+                timeBonusEl.textContent = `в запасе ещё ${session.secondsLeft}с!`;
+                timeBonusEl.className = 'text-[10px] font-bold text-emerald-400 mt-0.5';
+            } else if (session.hasTimeLimit) {
+                timeBonusEl.textContent = `лимит ${Math.round(session.initialSeconds / 60)} мин`;
+                timeBonusEl.className = 'text-[10px] text-zinc-500 mt-0.5';
+            } else {
+                timeBonusEl.textContent = 'чистое время раунда';
+                timeBonusEl.className = 'text-[10px] text-zinc-500 mt-0.5';
+            }
+
+            // Вердикт для родителя
+            const verdictEl = document.getElementById('res-verdict');
+            if (autoPct >= 80 && accuracy >= 90) {
+                verdictEl.textContent = 'Отличный автоматизм!';
+                verdictEl.className = 'text-[10px] font-extrabold text-emerald-400 mt-0.5';
+            } else if (accuracy >= 80) {
+                verdictEl.textContent = 'Нужно повысить скорость';
+                verdictEl.className = 'text-[10px] font-extrabold text-amber-400 mt-0.5';
+            } else {
+                verdictEl.textContent = 'Есть пробелы в базе';
+                verdictEl.className = 'text-[10px] font-extrabold text-rose-400 mt-0.5';
+            }
+
+            // Проверка рекорда (для режимов диагностики и спринта при точности >= 80%)
+            const celeb = document.getElementById('record-celebration');
+            celeb.classList.add('hidden');
+            if (['diag', 'sprint'].includes(appState.selectedMode) && accuracy >= 80 && correctCount > appState.bestRecord) {
+                appState.bestRecord = correctCount;
+                saveStorageData();
+                renderMilestones();
+                celeb.classList.remove('hidden');
+            }
+
+            // Списки примеров
+            document.getElementById('res-fast-count').textContent = fast.length;
+            document.getElementById('res-slow-count').textContent = slow.length;
+            document.getElementById('res-err-count').textContent = err.length;
+
+            fillResultList('res-fast-list', fast, 'fast');
+            fillResultList('res-slow-list', slow, 'slow');
+            fillResultList('res-err-list', err, 'error');
+
+            // Кнопка отработки слабых мест
+            const weakList = [...err, ...slow];
+            const btnWeak = document.getElementById('btn-retry-weak');
+            if (btnWeak) {
+                if (weakList.length === 0) {
+                    btnWeak.classList.add('opacity-50', 'pointer-events-none');
+                    btnWeak.innerHTML = '🏆 Все отвеченные примеры решены быстро и правильно!';
+                } else {
+                    btnWeak.classList.remove('opacity-50', 'pointer-events-none');
+                    btnWeak.innerHTML = `🎯 Отработать слабые примеры (<span id="res-weak-btn-count">${weakList.length}</span>)`;
+                }
+            }
+
+            // Сохраняем сводку для отчёта в Telegram
+            appState.lastSessionSummary = {
+                correctCount,
+                total,
+                totalTimeFormatted,
+                avgSec,
+                autoPct,
+                slowExamples: slow.slice(0, 6).map(x => `${x.a}×${x.b} (${(x.timeMs/1000).toFixed(1)}с)`),
+                errorExamples: err.slice(0, 6).map(x => `${x.a}×${x.b}=${x.answer}`)
+            };
+        }
+
+        function fillResultList(id, items, type) {
+            const box = document.getElementById(id);
+            box.innerHTML = '';
+            if (items.length === 0) {
+                box.innerHTML = '<div class="text-zinc-600 italic py-3 text-center">Нет примеров</div>';
+                return;
+            }
+            items.forEach(item => {
+                const sec = (item.timeMs / 1000).toFixed(1);
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-pulse-card border border-pulse-border font-digits';
+                if (type === 'fast') {
+                    div.innerHTML = `<span class="text-white">${item.a}×${item.b}=${item.answer}</span><span class="text-emerald-400">${sec}с</span>`;
+                } else if (type === 'slow') {
+                    div.innerHTML = `<span class="text-white">${item.a}×${item.b}=${item.answer}</span><span class="text-amber-400">${sec}с</span>`;
+                } else {
+                    div.innerHTML = `<span class="text-white">${item.a}×${item.b}=${item.answer}</span><span class="text-rose-400">ответ: ${item.userAnswer}</span>`;
+                }
+                box.appendChild(div);
+            });
+        }
+
+        function trainSessionWeakSpots() {
+            const weak = session.results.filter(r => r.category === 'error' || r.category === 'slow');
+            if (weak.length === 0) return;
+            startSession(weak);
+        }
+
+        function buildFormattedReportText() {
+            const s = appState.lastSessionSummary;
+            if (!s) {
+                return `📊 Диагностика таблицы умножения (MathPulse)\n🏆 Текущий рекорд ученика: ${appState.bestRecord} из 60.`;
+            }
+            let text = `📊 Отчёт диагностики таблицы умножения (MathPulse)\n`;
+            text += `✅ Результат: ${s.correctCount} из ${s.total} за ${s.totalTimeFormatted}\n`;
+            text += `⚡ Автоматизм (≤3с): ${s.autoPct}% | Средний темп: ${s.avgSec} сек/пример\n`;
+            if (s.errorExamples.length > 0) {
+                text += `❌ Ошибки: ${s.errorExamples.join(', ')}\n`;
+            }
+            if (s.slowExamples.length > 0) {
+                text += `⏳ Медленные ответы (>3с): ${s.slowExamples.join(', ')}\n`;
+            }
+            return text;
+        }
+
+        function copyTextSafe(text, buttonEl, successLabel) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                if (buttonEl) {
+                    const orig = buttonEl.innerHTML;
+                    buttonEl.innerHTML = successLabel;
+                    setTimeout(() => { buttonEl.innerHTML = orig; }, 2200);
+                }
+            } catch (e) {}
+            document.body.removeChild(textarea);
+        }
+
+        function copyReportToClipboard() {
+            const report = buildFormattedReportText();
+            const btn = document.getElementById('btn-copy-report');
+            copyTextSafe(report, btn, '<span>✓</span> Отчёт скопирован!');
+        }
+
+        /**
+         * ============================================================================
+         * ФОРМА ЗАПИСИ НА ДИАГНОСТИКУ В TELEGRAM И МОДАЛЬНЫЕ ОКНА
+         * ============================================================================
+         */
+        function handleLeadSubmit(e) {
+            e.preventDefault();
+            const parentName = document.getElementById('lead-name').value.trim();
+            const grade = document.getElementById('lead-grade').value;
+            const contact = document.getElementById('lead-contact').value.trim();
+
+            const diagReport = buildFormattedReportText();
+            const fullMessage =
+                `Здравствуйте, ${TUTOR_CONFIG.tutorName}! Хочу записать ребёнка на бесплатную 20-минутную диагностику по математике.\n\n` +
+                `👤 Родитель: ${parentName}\n` +
+                `🎓 Класс: ${grade}\n` +
+                `📱 Контакт: ${contact}\n\n` +
+                diagReport;
+
+            const cleanUsername = TUTOR_CONFIG.telegramUsername.replace(/^@/, '');
+            const tgUrl = `https://t.me/${cleanUsername}?text=${encodeURIComponent(fullMessage)}`;
+
+            const linkEl = document.getElementById('telegram-direct-link');
+            linkEl.href = tgUrl;
+            document.getElementById('lead-success-box').classList.remove('hidden');
+
+            // Пробуем сразу открыть Telegram в новой вкладке
+            window.open(tgUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function openCheatSheetModal() {
+            document.getElementById('modal-cheatsheet').classList.remove('hidden');
+        }
+
+        function copyCheatSheetText() {
+            const text =
+                `🎁 Памятка сложных примеров (MathPulse):\n` +
+                `3×7=21 | 3×8=24 | 3×9=27\n` +
+                `4×6=24 | 4×7=28 | 4×8=32 | 4×9=36\n` +
+                `6×7=42 | 6×8=48 | 6×9=54\n` +
+                `7×8=56 | 7×9=63 | 8×9=72\n\n` +
+                `📅 План на 14 дней (13 мин/день):\n` +
+                `• Утро (3 мин): повторить вчерашние ошибки\n` +
+                `• День (5 мин): спринт на скорость (цель ≤ 3 сек)\n` +
+                `• Вечер (5 мин): игра «Охота на ошибку»`;
+            const btn = document.getElementById('btn-copy-cheatsheet');
+            copyTextSafe(text, btn, '✓ Памятка скопирована в буфер!');
+        }
+
+        function openOwnerSettings() {
+            document.getElementById('owner-tg-input').value = TUTOR_CONFIG.telegramUsername;
+            document.getElementById('owner-name-input').value = TUTOR_CONFIG.tutorName;
+            document.getElementById('modal-owner').classList.remove('hidden');
+        }
+
+        function saveOwnerSettings() {
+            const tg = document.getElementById('owner-tg-input').value.trim().replace(/^@/, '');
+            const name = document.getElementById('owner-name-input').value.trim();
+            if (tg) TUTOR_CONFIG.telegramUsername = tg;
+            if (name) TUTOR_CONFIG.tutorName = name;
+            try {
+                localStorage.setItem('mathpulse_owner_v1', JSON.stringify(TUTOR_CONFIG));
+            } catch (e) {}
+            closeModal('modal-owner');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * ЗОНА ПЕРЕЗАГРУЗКИ (ПЕРЕМЕНКА 3 МИН: НЕОНОВЫЙ ПОП-ИТ + ЛОВЕЦ КОМЕТ)
+         * ============================================================================
+         */
+        let breakState = {
+            timerId: null,
+            secondsLeft: 180,
+            popCount: 0,
+            catchScore: 0,
+            catchBest: 0,
+            catchLoopId: null,
+            catchCountdownId: null,
+            catchSeconds: 30,
+            catchRunning: false
+        };
+
+        function playPopSound(pitchOffset = 0) {
+            if (!appState.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                osc.type = 'sine';
+                const baseFreq = 320 + (pitchOffset % 12) * 35;
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.85, now + 0.065);
+
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                osc.start(now);
+                osc.stop(now + 0.07);
+            } catch (e) {}
+        }
+
+        function openBreakZone() {
+            // Приостанавливаем активную сессию, если она была открыта, и возвращаем на выбор режима
+            if (!document.getElementById('screen-play').classList.contains('hidden')) {
+                backToSetup();
+            }
+
+            document.getElementById('modal-break').classList.remove('hidden');
+            breakState.secondsLeft = 180;
+            updateBreakTimerUI();
+
+            if (breakState.timerId) clearInterval(breakState.timerId);
+            breakState.timerId = setInterval(() => {
+                breakState.secondsLeft--;
+                updateBreakTimerUI();
+                if (breakState.secondsLeft <= 0) {
+                    clearInterval(breakState.timerId);
+                    breakState.timerId = null;
+                    playSound('finish');
+                }
+            }, 1000);
+
+            initPopitBoard();
+            initCatchArena();
+            switchBreakGame('pop');
+        }
+
+        function closeBreakZone() {
+            if (breakState.timerId) {
+                clearInterval(breakState.timerId);
+                breakState.timerId = null;
+            }
+            stopCatchMiniGame();
+            closeModal('modal-break');
+        }
+
+        function updateBreakTimerUI() {
+            const el = document.getElementById('break-timer-display');
+            if (!el) return;
+            if (breakState.secondsLeft <= 0) {
+                el.textContent = '00:00 (Пора!)';
+                return;
+            }
+            const m = Math.floor(breakState.secondsLeft / 60).toString().padStart(2, '0');
+            const s = (breakState.secondsLeft % 60).toString().padStart(2, '0');
+            el.textContent = `${m}:${s}`;
+        }
+
+        function switchBreakGame(game) {
+            const popTab = document.getElementById('tab-break-pop');
+            const catchTab = document.getElementById('tab-break-catch');
+            const popBox = document.getElementById('break-game-pop');
+            const catchBox = document.getElementById('break-game-catch');
+
+            if (game === 'pop') {
+                stopCatchMiniGame();
+                popTab.className = 'py-2.5 px-3 rounded-xl bg-purple-500/20 border border-purple-500/50 text-purple-200 font-bold text-xs transition cursor-pointer';
+                catchTab.className = 'py-2.5 px-3 rounded-xl border border-transparent text-zinc-400 hover:text-white font-bold text-xs transition cursor-pointer';
+                popBox.classList.remove('hidden');
+                catchBox.classList.add('hidden');
+            } else {
+                catchTab.className = 'py-2.5 px-3 rounded-xl bg-cyan-500/20 border border-cyan-500/50 text-cyan-200 font-bold text-xs transition cursor-pointer';
+                popTab.className = 'py-2.5 px-3 rounded-xl border border-transparent text-zinc-400 hover:text-white font-bold text-xs transition cursor-pointer';
+                catchBox.classList.remove('hidden');
+                popBox.classList.add('hidden');
+            }
+        }
+
+        function initPopitBoard() {
+            const grid = document.getElementById('popit-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const rowColors = [
+                'from-cyan-400 to-blue-500 shadow-cyan-500/30',
+                'from-emerald-400 to-teal-500 shadow-emerald-500/30',
+                'from-purple-400 to-indigo-500 shadow-purple-500/30',
+                'from-amber-400 to-orange-500 shadow-amber-500/30',
+                'from-rose-400 to-pink-500 shadow-rose-500/30'
+            ];
+
+            for (let i = 0; i < 30; i++) {
+                const row = Math.floor(i / 6);
+                const colorClass = rowColors[row % rowColors.length];
+                const bubble = document.createElement('button');
+                bubble.type = 'button';
+                bubble.dataset.popped = '0';
+                bubble.dataset.color = colorClass;
+                bubble.className = `aspect-square rounded-full bg-gradient-to-br ${colorClass} shadow-lg scale-100 active:scale-90 transition-all duration-150 cursor-pointer border-2 border-white/20`;
+
+                const popHandler = () => {
+                    if (bubble.dataset.popped === '1') return;
+                    bubble.dataset.popped = '1';
+                    breakState.popCount++;
+                    document.getElementById('pop-counter').textContent = breakState.popCount;
+                    playPopSound(i);
+
+                    bubble.className = 'aspect-square rounded-full bg-pulse-surface/70 border border-pulse-border scale-90 shadow-inner transition-all duration-150 cursor-default';
+
+                    // Через 3.5 секунды пузырёк плавно «надувается» обратно
+                    setTimeout(() => {
+                        if (!document.body.contains(bubble)) return;
+                        bubble.dataset.popped = '0';
+                        bubble.className = `aspect-square rounded-full bg-gradient-to-br ${colorClass} shadow-lg scale-100 active:scale-90 transition-all duration-300 cursor-pointer border-2 border-white/20`;
+                    }, 3500);
+                };
+
+                bubble.addEventListener('pointerdown', popHandler);
+                grid.appendChild(bubble);
+            }
+        }
+
+        function resetPopitBoard() {
+            playSound('click');
+            initPopitBoard();
+        }
+
+        function initCatchArena() {
+            const arena = document.getElementById('catch-arena');
+            if (!arena) return;
+            arena.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.dataset.idx = i;
+                cell.dataset.item = '';
+                cell.className = 'aspect-square rounded-2xl bg-pulse-surface/70 border border-pulse-border flex items-center justify-center text-2xl sm:text-3xl transition-transform active:scale-90 cursor-pointer';
+                cell.addEventListener('pointerdown', () => handleCatchTap(cell));
+                arena.appendChild(cell);
+            }
+        }
+
+        function startCatchMiniGame() {
+            stopCatchMiniGame();
+            initCatchArena();
+            breakState.catchScore = 0;
+            breakState.catchSeconds = 30;
+            breakState.catchRunning = true;
+
+            document.getElementById('catch-score').textContent = '0';
+            document.getElementById('catch-round-timer').textContent = '30с';
+            document.getElementById('btn-start-catch').textContent = '⚡ Идёт игра... Лови звёзды!';
+
+            spawnCatchTarget();
+            breakState.catchLoopId = setInterval(spawnCatchTarget, 780);
+
+            breakState.catchCountdownId = setInterval(() => {
+                breakState.catchSeconds--;
+                document.getElementById('catch-round-timer').textContent = `${breakState.catchSeconds}с`;
+                if (breakState.catchSeconds <= 0) {
+                    stopCatchMiniGame(true);
+                }
+            }, 1000);
+        }
+
+        function stopCatchMiniGame(finishedNaturally = false) {
+            breakState.catchRunning = false;
+            if (breakState.catchLoopId) {
+                clearInterval(breakState.catchLoopId);
+                breakState.catchLoopId = null;
+            }
+            if (breakState.catchCountdownId) {
+                clearInterval(breakState.catchCountdownId);
+                breakState.catchCountdownId = null;
+            }
+            const btn = document.getElementById('btn-start-catch');
+            if (btn) {
+                btn.textContent = finishedNaturally ? '🔄 Сыграть ещё 30 сек' : '🚀 Запустить 30-сек раунд';
+            }
+            if (finishedNaturally) playSound('finish');
+        }
+
+        function spawnCatchTarget() {
+            if (!breakState.catchRunning) return;
+            const cells = document.querySelectorAll('#catch-arena button');
+            if (!cells.length) return;
+
+            // Очищаем случайную старую клетку
+            cells.forEach(c => {
+                if (Math.random() < 0.55) {
+                    c.dataset.item = '';
+                    c.textContent = '';
+                    c.className = 'aspect-square rounded-2xl bg-pulse-surface/70 border border-pulse-border flex items-center justify-center text-2xl sm:text-3xl transition-transform active:scale-90 cursor-pointer';
+                }
+            });
+
+            const target = cells[Math.floor(Math.random() * cells.length)];
+            const roll = Math.random();
+            if (roll < 0.55) {
+                target.dataset.item = 'star';
+                target.textContent = '⭐';
+                target.className = 'aspect-square rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center text-2xl sm:text-3xl scale-105 transition-transform cursor-pointer';
+            } else if (roll < 0.8) {
+                target.dataset.item = 'gem';
+                target.textContent = '💎';
+                target.className = 'aspect-square rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-2xl sm:text-3xl scale-105 transition-transform cursor-pointer';
+            } else {
+                target.dataset.item = 'bomb';
+                target.textContent = '💣';
+                target.className = 'aspect-square rounded-2xl bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-2xl sm:text-3xl scale-105 transition-transform cursor-pointer';
+            }
+        }
+
+        function handleCatchTap(cell) {
+            if (!breakState.catchRunning || !cell.dataset.item) return;
+            const kind = cell.dataset.item;
+            cell.dataset.item = '';
+            cell.textContent = '';
+            cell.className = 'aspect-square rounded-2xl bg-pulse-surface/70 border border-pulse-border flex items-center justify-center text-2xl sm:text-3xl transition-transform cursor-pointer';
+
+            if (kind === 'star') {
+                breakState.catchScore += 1;
+                playSound('fast');
+            } else if (kind === 'gem') {
+                breakState.catchScore += 3;
+                playSound('fast');
+            } else if (kind === 'bomb') {
+                breakState.catchScore = Math.max(0, breakState.catchScore - 2);
+                playSound('error');
+            }
+
+            if (breakState.catchScore > breakState.catchBest) {
+                breakState.catchBest = breakState.catchScore;
+                document.getElementById('catch-best').textContent = breakState.catchBest;
+            }
+            document.getElementById('catch-score').textContent = breakState.catchScore;
+        }
+
+        function scrollToTrainer() {
+            document.getElementById('trainer-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Инициализация приложения
+        window.onload = function() {
+            loadStorageData();
+            updateTimePresetHint();
+            inspectHeatmapCell(7, 8);
+        };
+    </script>
+</body>
+  </html>
